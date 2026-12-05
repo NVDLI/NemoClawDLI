@@ -95,7 +95,7 @@ test:
   <<: *with_python_node
   # validate_bundle includes DOM-backed figure geometry, so the producing job must
   # have the same pinned browser runtime later used to verify the staged artifact.
-  image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+  image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
   stage: test
   variables:
     MATERIAL_TOOLS_REQUIRED: "1"
@@ -202,7 +202,7 @@ pages:
   stage: deploy
   # Branch previews rebuild the protected production root, whose bundle gate imports
   # localization/material and browser tooling even when live pulls are disabled.
-  image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+  image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
   variables:
     MATERIAL_TOOLS_REQUIRED: "1"
     BROWSER_TOOLS_REQUIRED: "1"
@@ -477,7 +477,7 @@ pages_smoke:
     - when: never
 
 theme_runtime:
-  image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+  image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
   tags: [pages]
   stage: verify
   needs:
