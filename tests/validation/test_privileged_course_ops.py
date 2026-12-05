@@ -540,8 +540,192 @@ class PrivilegedRequestTests(unittest.TestCase):
         self.assertEqual(["cloudflare", "pomerium"], [item["provider"] for item in result["targets"]])
 
 
+def _publication_candidate(
+    candidate: Path, languages: tuple[str, ...] = ("en", "es", "pt"), *,
+    runtime: str = "activity", loads: str = "activity", shell: str | None = None,
+) -> Path:
+    """Build a Pages-shaped candidate whose course pages load a sibling runtime folder.
+
+    `runtime` names the folder the candidate carries beside each course root ("" for none) and
+    `loads` names the folder each course page loads from ../<loads>/.
+    """
+    primary = prepare_cdn_publication.PRIMARY_COURSE
+    entries = []
+    for code in languages:
+        site = candidate / "web" if code == "en" else candidate / code
+        course = site / primary
+        for folder in ("assets/figures", "scripts", "vendor"):
+            (course / folder).mkdir(parents=True)
+        # Each load form the course uses: element source, inline module import, dynamic import.
+        (course / "index.html").write_text(
+            f'<script src="../{loads}/_activity_runtime.js"></script><a href="01a-loop.html">Start</a>'
+            f'<script type="module">\nimport {{\n  ACTIVITY,\n}} from "../{loads}/_activity.js";\n</script>'
+        )
+        (course / "scripts" / "_shared.js").write_text(f'void import("../../{loads}/_activity_runtime.js");\n')
+        # A nested page reaching the same folder, a site-root file, and a link above the site root.
+        (course / "assets" / "figures" / "index.html").write_text(
+            f'<script src="../../../{loads}/_activity.js"></script>'
+            '<script>fetch("../../../languages.json")</script><a href="../../../../index.html">Up</a>'
+        )
+        # Vendored UMD bundles name CommonJS paths the browser never loads; they are not missing folders.
+        (course / "vendor" / "mode.js").write_text('mod(require("../../lib/codemirror"));\n')
+        if runtime:
+            (site / runtime).mkdir(parents=True)
+            (site / runtime / "_activity_runtime.js").write_text("export const runtime = 1;\n")
+            (site / runtime / "_activity.js").write_text("export const activity = 1;\n")
+        entries.append({"code": code, "url": f"{'web' if code == 'en' else code}/{primary}/"})
+    (candidate / "languages.json").write_text(json.dumps({"schema": "nemoclaw-languages/1", "languages": entries}))
+    if shell is not None:
+        (candidate / "index.html").write_text(shell)
+    return candidate
+
+
+def _prepare_request(channel: str, languages: list[str]) -> dict[str, object]:
+    return {
+        "source_ref": "main", "source_sha": "a" * 40, "job_id": "1", "channel": channel,
+        "destination": "course-static" if channel == "stable" else "a" * 40,
+        "courses": [prepare_cdn_publication.PRIMARY_COURSE], "languages": languages,
+    }
+
+
 class PublicationPreparationTests(unittest.TestCase):
     primary = prepare_cdn_publication.PRIMARY_COURSE
+
+    def test_each_selected_language_carries_its_activity_runtime(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate")
+            plan = prepare_cdn_publication.prepare(
+                candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en", "es"]),
+            )
+            paths = {row["path"] for row in plan["files"]}
+            for path in ("activity/_activity_runtime.js", "activity/_activity.js",
+                         "es/activity/_activity_runtime.js", "es/activity/_activity.js"):
+                self.assertIn(path, paths)
+                self.assertTrue((root / "publication" / path).is_file(), path)
+            # An unselected language contributes neither its course nor its runtime.
+            self.assertFalse(any(path.startswith("pt/") for path in paths))
+
+    def test_missing_activity_runtime_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate", runtime="")
+            with self.assertRaisesRegex(ValueError, r"does not carry: activity/, es/activity/$"):
+                prepare_cdn_publication.prepare(
+                    candidate, root / "publication", root / "plan.json", _prepare_request("immutable", ["en", "es"]),
+                )
+        with tempfile.TemporaryDirectory() as directory:
+            # Deleting one language's runtime is caught for that language alone.
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate")
+            for path in sorted((candidate / "pt" / "activity").iterdir()):
+                path.unlink()
+            (candidate / "pt" / "activity").rmdir()
+            with self.assertRaisesRegex(ValueError, r"does not carry: pt/activity/$"):
+                prepare_cdn_publication.prepare(
+                    candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en", "pt"]),
+                )
+
+    def test_renamed_runtime_folder_is_refused_not_published(self) -> None:
+        for runtime, loads, missing in (
+            ("activities", "activity", "activity/"),     # folder renamed, pages unchanged
+            ("activities", "activities", "activities/"),  # folder and pages renamed together
+        ):
+            with self.subTest(runtime=runtime, loads=loads), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                candidate = _publication_candidate(root / "candidate", ("en",), runtime=runtime, loads=loads)
+                with self.assertRaisesRegex(ValueError, f"does not carry: {missing}$"):
+                    prepare_cdn_publication.prepare(
+                        candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en"]),
+                    )
+
+    def test_near_match_runtime_folders_stay_out_of_the_publication(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate", ("en", "es"))
+            for site in (candidate / "web", candidate / "es"):
+                (site / "activity-old").mkdir()
+                (site / "activity-old" / "_activity_runtime.js").write_text("stale\n")
+            plan = prepare_cdn_publication.prepare(
+                candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en", "es"]),
+            )
+            self.assertFalse([row["path"] for row in plan["files"] if "activity-old" in row["path"]])
+        with tempfile.TemporaryDirectory() as directory:
+            # A page that loads the near-match folder names it instead of publishing it.
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate", ("en",), loads="activity-old")
+            (candidate / "web" / "activity-old").mkdir()
+            with self.assertRaisesRegex(ValueError, "does not carry: activity-old/$"):
+                prepare_cdn_publication.prepare(
+                    candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en"]),
+                )
+
+    def test_every_browser_load_form_reaches_the_sibling_guard(self) -> None:
+        loads = (
+            ("page.html", '<img src="../tools/a.png">'),
+            ("page.html", '<link rel="stylesheet" href="../tools/a.css">'),
+            ("scripts/a.js", 'export { a } from "../../tools/a.js";'),
+            ("scripts/a.js", 'import "../../tools/a.js";'),
+            ("scripts/a.js", 'const wasm = new URL("../../tools/a.wasm", import.meta.url);'),
+            ("styles/a.css", "body { background: url(../../tools/a.png); }"),
+        )
+        not_loads = (
+            ("page.html", '<a href="../tools/a.html">Tools</a>'),
+            ("scripts/a.js", 'const page = new URL("../../tools/a.html", location.href);'),
+            ("scripts/a.js", 'module.exports = require("../../tools/a");'),
+        )
+        for (relative, text), refused in [(case, True) for case in loads] + [(case, False) for case in not_loads]:
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                candidate = _publication_candidate(root / "candidate", ("en",))
+                path = candidate / "web" / self.primary / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+                run = lambda: prepare_cdn_publication.prepare(  # noqa: E731
+                    candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en"]),
+                )
+                if refused:
+                    with self.assertRaisesRegex(ValueError, "does not carry: tools/$"):
+                        run()
+                else:
+                    run()
+
+    def test_site_shell_must_link_course_entry_files(self) -> None:
+        refused = (
+            f'<a id="branch-prod" href="{self.primary}/">Production</a>',
+            f"<a href='es/{self.primary}/#top'>Curso</a>",
+            f'<meta http-equiv="refresh" content="0;url={self.primary}/">',
+            '<a href="./">Home</a>',
+        )
+        for shell in refused:
+            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                candidate = _publication_candidate(root / "candidate", ("en", "es"), shell=shell)
+                with self.assertRaisesRegex(ValueError, "bare folders the CDN refuses: index.html -> "):
+                    prepare_cdn_publication.prepare(
+                        candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en", "es"]),
+                    )
+        accepted = (
+            f'<a href="{self.primary}/index.html">Course</a><a href="https://www.nvidia.com/en-us/training/">DLI</a>'
+            '<a href="/lab/">Lab</a><a href="#top">Top</a>'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate", ("en",), shell=accepted)
+            prepare_cdn_publication.prepare(
+                candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en"]),
+            )
+
+    def test_repository_foyer_passes_the_publication_link_guard(self) -> None:
+        # The foyer the build publishes at the site root is web/index.html with /lab/static/ made relative.
+        shell = (ROOT / "web" / "index.html").read_text(encoding="utf-8").replace("/lab/static/", "")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = _publication_candidate(root / "candidate", ("en",), shell=shell)
+            prepare_cdn_publication.prepare(
+                candidate, root / "publication", root / "plan.json", _prepare_request("stable", ["en"]),
+            )
+            self.assertEqual(shell, (root / "publication" / "index.html").read_text(encoding="utf-8"))
 
     def test_selected_languages_and_flat_course_root(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -598,7 +782,7 @@ class PublicationPreparationTests(unittest.TestCase):
                 "channel": "immutable", "destination": "a" * 40,
                 "courses": [self.primary], "languages": ["es"],
             })
-            self.assertIn(f"url=es/{self.primary}/", (output / "index.html").read_text())
+            self.assertIn(f"url=es/{self.primary}/index.html", (output / "index.html").read_text())
 
     def test_stable_channel_preserves_the_flat_primary_course_url(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -748,6 +932,29 @@ class PublisherBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid course selection"):
             devbox_cdn_publisher._stable_prefixes({"courses": [primary, "other"]})
         self.assertIn(f"{primary}/", devbox_cdn_publisher._stable_prefixes({"courses": [primary]}))
+
+    def test_prepared_stable_plan_stays_inside_the_owned_roots(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); _, _, config = self._fixture(root)
+            candidate = _publication_candidate(root / "candidate", shell='<a href="nemoclaw/index.html">Course</a>')
+            publication = root / "stable"; plan = root / "stable-plan.json"
+            prepare_cdn_publication.prepare(candidate, publication, plan, _prepare_request("stable", ["en", "es", "pt"]))
+            reviewed = plan.read_text()
+            self.assertIn('"es/activity/_activity_runtime.js"', reviewed)
+            devbox_cdn_publisher.validate(publication, plan, config)
+            # Near-match and renamed roots stay outside the fixed vocabulary even when the plan lists them.
+            for stray in ("activity-old/_activity.js", "activities/_activity.js", "es/activity-old/_activity.js"):
+                with self.subTest(stray=stray):
+                    (publication / stray).parent.mkdir(parents=True, exist_ok=True)
+                    (publication / stray).write_bytes(b"x")
+                    document = json.loads(reviewed)
+                    document["files"].append({"path": stray, "bytes": 1, "sha256": hashlib.sha256(b"x").hexdigest()})
+                    plan.write_text(json.dumps(document))
+                    with self.assertRaisesRegex(ValueError, "fixed course-owned roots"):
+                        devbox_cdn_publisher.validate(publication, plan, config)
+                    (publication / stray).unlink()
+            plan.write_text(reviewed)
+            devbox_cdn_publisher.validate(publication, plan, config)
 
     @patch("scripts.ci.devbox_cdn_publisher._verify_cdn")
     @patch("scripts.ci.devbox_cdn_publisher._remote_owned")

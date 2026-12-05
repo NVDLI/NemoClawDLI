@@ -42,15 +42,16 @@ def foyer_pages() -> dict[str, str]:
 
 
 def resolver_source(page: str, raw: str) -> str:
+    entry = re.search(r"(function courseEntryUrl\(href\) \{.*?\n\})\n", raw, re.DOTALL)
     match = re.search(
         r"(function sameOriginUrl\(raw, base\) \{.*?\n  \})\n"
         r"  (function targetUrl\(branch, manifestUrl\) \{.*?\n  \})",
         raw,
         re.DOTALL,
     )
-    if not match:
+    if not entry or not match:
         raise AssertionError(f"branch resolver missing from {page}")
-    return "\n".join(match.groups())
+    return "\n".join((entry.group(1), *match.groups()))
 
 
 class FoyerBranchPathTests(unittest.TestCase):
@@ -61,12 +62,16 @@ class FoyerBranchPathTests(unittest.TestCase):
             self.assertEqual(sources[FOYER], source, page)
 
     def test_resolver_uses_each_manifest_as_its_navigation_authority(self) -> None:
+        # Manifest entries are course folders; the resolver names their index.html because the DLI
+        # CDN answers 403 for a bare folder. An entry that already names a file is kept as is.
         source = resolver_source(FOYER, (ROOT / FOYER).read_text(encoding="utf-8"))
         cases = (
-            ("https://example.test/project/branches.json", "nemoclaw/", "https://example.test/project/nemoclaw/"),
-            ("https://example.test/project/topic/branches.json", "web/nemoclaw/", "https://example.test/project/topic/web/nemoclaw/"),
-            ("https://example.test/project/i18n/es/branches.json", "../../nemoclaw/", "https://example.test/project/nemoclaw/"),
-            ("https://example.test/project/validated-source/branches.json", "../web/nemoclaw/", "https://example.test/project/web/nemoclaw/"),
+            ("https://example.test/project/branches.json", "nemoclaw/", "https://example.test/project/nemoclaw/index.html"),
+            ("https://example.test/project/topic/branches.json", "web/nemoclaw/", "https://example.test/project/topic/web/nemoclaw/index.html"),
+            ("https://example.test/project/i18n/es/branches.json", "../../nemoclaw/", "https://example.test/project/nemoclaw/index.html"),
+            ("https://example.test/project/validated-source/branches.json", "../web/nemoclaw/", "https://example.test/project/web/nemoclaw/index.html"),
+            ("https://example.test/project/branches.json", "nemoclaw/index.html", "https://example.test/project/nemoclaw/index.html"),
+            ("https://example.test/project/branches.json", "nemoclaw/?ref=main", "https://example.test/project/nemoclaw/index.html?ref=main"),
         )
         script = source + """
 const cases = JSON.parse(process.argv[2]);
@@ -110,6 +115,13 @@ process.stdout.write(JSON.stringify(targetUrl({url:'https://evil.example/course/
             )
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIsNone(json.loads(result.stdout))
+
+    def test_static_foyer_links_name_a_file(self) -> None:
+        # The DLI CDN answers 403 for a bare folder, so every foyer the build publishes must link
+        # the course entry file; prepare_cdn_publication refuses a folder link at publication time.
+        folder_link = re.compile(r"""\bhref\s*=\s*["'](?![a-z][a-z0-9+.-]*:|/|#)([^"'#?]*/)["'#?]""", re.I)
+        for page, raw in foyer_pages().items():
+            self.assertEqual([], folder_link.findall(raw), page)
 
 
 if __name__ == "__main__":

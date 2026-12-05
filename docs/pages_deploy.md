@@ -250,6 +250,10 @@ glab ci run -b main \
 ```
 
 `cdn_prepare` has no AWS authority. It emits only selected bytes and a complete SHA-256 plan.
+Each selected language carries its course root and the `activity/` runtime its pages load from
+`../activity/` (`activity/` for English, `<code>/activity/` otherwise). Preparation fails when a course
+page loads any other folder beside the course root, or when a published page links a bare folder:
+the CDN origin answers 403 for `nemoclaw/`, so links name `nemoclaw/index.html`.
 `cdn_publish` has no checkout, runs on the protected project-locked `dli-cdn-publisher` runner on
 `vk-devbox-cpu-1`, and invokes only the root-owned
 `/opt/dli-course-publisher/publish`. That program verifies every planned file, the configured AWS
@@ -260,7 +264,8 @@ The publisher uses a root-owned AWS executable, configuration, credentials, exac
 delimiter-bound assumed-role rule, and fixed CloudFront distribution. It inventories every S3 page;
 malformed or repeated keys fail the operation. Immutable prefixes
 must contain only the exact reviewed manifest. Stable publication removes stale objects only from
-the fixed roots owned by the explicitly selected courses, then requires the remote key/size inventory
+the fixed roots owned by the explicitly selected courses (for NemoClaw: `nemoclaw/`, `shared/`,
+`activity/`, `es/nemoclaw/`, `es/activity/`, `pt/nemoclaw/`, and `pt/activity/`), then requires the remote key/size inventory
 to match. It waits for a CloudFront
 invalidation before comparing every served byte. The language list is the complete stable language
 set for NemoClaw, not an additive hint.

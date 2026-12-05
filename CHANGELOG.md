@@ -5,6 +5,13 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 ## Unreleased
 
+- Publish the activity runtime with the course on the DLI CDN. Every lesson loads
+  `../activity/_activity_runtime.js`, but CDN preparation copied only the course and `shared/`
+  folders, so a CDN publication left the runtime out. Each selected language now carries its
+  `activity/` folder, and the publisher owns those folders. Preparation fails when a course page
+  loads a folder the publication lacks. The site foyer's Production, branch, and language links now
+  open `nemoclaw/index.html`, because the CDN refuses a bare folder.
+
 - Move Module 2b's embeddings to `nvidia/nemotron-3.5-embed-1b`. NVIDIA retired
   `nvidia/nemotron-3-embed-1b` on 2026-11-23, so every embedding cell and the Try-it artifact on 2b
   failed with HTTP 410. The prebuilt document and example-query vectors are rebuilt with the new
