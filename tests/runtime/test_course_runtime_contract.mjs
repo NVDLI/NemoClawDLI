@@ -1185,6 +1185,32 @@ test('discovered browser workflows load real modules and reject import, name and
       assert.equal(harness.code,0,harness.output);
       assert.match(harness.output,/RUNTIME_COVERAGE:/,'late document mounts must execute rather than pass as static render');
       assert.match(harness.output,/"id":"exercise","state":"succeeded"/);
+      // A translated page names its Stop control in the reader's language, so the harness must wait
+      // for the cell's state rather than for an English label to disappear.
+      const localizedRoute = '/contract-pages/localized-stop.html';
+      fixtures.set(localizedRoute, '<!doctype html><main><h1>Localized exercise</h1><div id="exercise"></div></main>'
+        + `<script type="module">import {mountRunCell} from '${runtimeUrl}';`
+        + ` mountRunCell('#exercise',{code:'await new Promise(resolve=>setTimeout(resolve,1500)); return 7;'});`
+        + ` new MutationObserver(()=>document.querySelectorAll('#exercise .rc-run').forEach(button=>{`
+        + ` if (/Stop/.test(button.textContent)) button.textContent=button.textContent.replace('Stop','Detener');`
+        + ` })).observe(document.body,{subtree:true,childList:true,characterData:true});</script>`);
+      const localized = await new Promise((resolve,reject) => {
+        const child = spawn(process.execPath,[path.join(root,'scripts/runtime/test_page_runtime.js'),
+          '--course-document',origin + localizedRoute],{cwd:root,env:process.env});
+        let output='';
+        child.stdout.on('data',chunk=>{output+=chunk;});
+        child.stderr.on('data',chunk=>{output+=chunk;});
+        const deadline=setTimeout(()=>{child.kill();reject(new Error('Localized-stop browser harness did not finish'));},20000);
+        child.on('error',error=>{clearTimeout(deadline);reject(error);});
+        child.on('close',code=>{clearTimeout(deadline);resolve({code,output});});
+      });
+      assert.equal(localized.code,0,localized.output);
+      assert.match(localized.output,/"id":"exercise","state":"succeeded"/,'a translated Stop label must not end the wait early');
+      for (const selfTest of ['redaction','access-boundary','direct-fallback','resource-classification']) {
+        const result = execFileSync(process.execPath,[path.join(root,'scripts/runtime/test_page_runtime.js'),
+          `--self-test-${selfTest}`],{cwd:root,env:process.env,encoding:'utf8'});
+        assert.match(result,/self-test: PASS/,selfTest);
+      }
       await context.close();
     }
     const turns = requests.filter(request => request.method === 'chat.send');

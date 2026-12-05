@@ -35,7 +35,7 @@ const serveStatic = args.includes('--serve-static');
 const DEFAULT_LAB_URL = 'http://127.0.0.1:4173/nemoclaw/01a-loop.html';
 let staticServerHost = '127.0.0.1';
 const LOOPBACK_ORIGIN = 'http:' + '//127.0.0.1';
-let url = args.find(a => !['--smoke', '--render-only', '--course-document', '--gateway-only', '--cron-contract', '--terminal-contract', '--chat-contract', '--assistant-artifacts', '--serve-static', '--self-test-redaction', '--self-test-access-boundary', '--self-test-direct-fallback'].includes(a)) || DEFAULT_LAB_URL;
+let url = args.find(a => !['--smoke', '--render-only', '--course-document', '--gateway-only', '--cron-contract', '--terminal-contract', '--chat-contract', '--assistant-artifacts', '--serve-static', '--self-test-redaction', '--self-test-access-boundary', '--self-test-direct-fallback', '--self-test-resource-classification'].includes(a)) || DEFAULT_LAB_URL;
 const localOriginMode = process.env.COURSE_BROWSER_ORIGIN_MODE || 'loopback';
 if (!['lab-http', 'loopback'].includes(localOriginMode)) throw new Error('Unknown COURSE_BROWSER_ORIGIN_MODE');
 if (serveStatic && ['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) {
@@ -121,6 +121,31 @@ const diagnosticLog = console.log.bind(console);
 const diagnosticError = console.error.bind(console);
 console.log = (...values) => diagnosticLog(...values.map(redactDiagnosticValue));
 console.error = (...values) => diagnosticError(...values.map(redactDiagnosticValue));
+
+// The course cancels a model stream's reader once it has read [DONE], and Chromium then reports the
+// request, whose successful response already arrived, as net::ERR_ABORTED. That is the page closing a
+// finished body, not a transport failure; a stream that breaks early still fails its cell.
+function isPageCancelledAfterResponse(event) {
+  return event.kind === 'failed' && event.errorText === 'net::ERR_ABORTED'
+    && Number.isInteger(event.responseStatus) && event.responseStatus >= 200 && event.responseStatus < 400;
+}
+
+if (args.includes('--self-test-resource-classification')) {
+  const cancelled = { kind:'failed', errorText:'net::ERR_ABORTED', responseStatus:200 };
+  const mutations = [
+    { ...cancelled, responseStatus:null },
+    { ...cancelled, responseStatus:500 },
+    { ...cancelled, responseStatus:429 },
+    { ...cancelled, errorText:'net::ERR_CONNECTION_RESET' },
+    { ...cancelled, errorText:'net::ERR_HTTP2_PROTOCOL_ERROR' },
+    { ...cancelled, kind:'response' },
+  ];
+  if (!isPageCancelledAfterResponse(cancelled) || mutations.some(isPageCancelledAfterResponse)) {
+    throw new Error('resource classification self-test failed');
+  }
+  console.log('resource classification self-test: PASS');
+  process.exit(0);
+}
 
 if (args.includes('--self-test-redaction')) {
   const sentinel = CLAW_ACCESS_SESSION || 'diagnostic-session-sentinel';
@@ -393,6 +418,8 @@ async function preflightOpenClaw() {
   const errors = [];
   const resourceErrors = [];
   const resourceEvents = [];
+  const responseStatusByRequest = new WeakMap();
+  const cancelledAfterResponse = [];
   let resourceEventOrder = 0;
   let activeCell = null;
   function requestMetadata(req) {
@@ -422,14 +449,21 @@ async function preflightOpenClaw() {
     // Chromium may mark a completed HEAD probe as aborted because no response body follows.
     // HTTP error responses remain visible through the response listener below.
     if (req.method() === 'HEAD' && failure && failure.errorText === 'net::ERR_ABORTED') return;
-    resourceErrors.push(`FAILED ${req.url()} ${failure ? failure.errorText : ''}`.trim());
-    resourceEvents.push({
+    const event = {
       order: resourceEventOrder++, kind:'failed', method:req.method(), url:req.url(),
-      errorText:failure?.errorText || '', ...requestMetadata(req),
-    });
+      errorText:failure?.errorText || '', responseStatus:responseStatusByRequest.get(req) ?? null,
+      ...requestMetadata(req),
+    };
+    if (isPageCancelledAfterResponse(event)) {
+      cancelledAfterResponse.push(event);
+      return;
+    }
+    resourceErrors.push(`FAILED ${req.url()} ${failure ? failure.errorText : ''}`.trim());
+    resourceEvents.push(event);
   });
   page.on('response', resp => {
     const req = resp.request();
+    responseStatusByRequest.set(req, resp.status());
     resourceEvents.push({
       order:resourceEventOrder++, kind:'response', method:req.method(), url:resp.url(),
       status:resp.status(), ...requestMetadata(req),
@@ -908,7 +942,19 @@ async function preflightOpenClaw() {
     // Some flows live inside collapsed Guided-mode sections. Programmatic click keeps
     // full-course auditing independent of the learner's current disclosure preference.
     activeCell = { index, kind:metadata.kind };
-    await page.evaluate(i => document.querySelectorAll('.cf-btn-run,.rc-run')[i]?.click(), index);
+    // A run cell's data-state (ready, running, succeeded, failed, stopped) does not depend on the page
+    // language, unlike its Run/Stop label. Record that this run started before waiting for it to end.
+    await page.evaluate(i => {
+      const button = document.querySelectorAll('.cf-btn-run,.rc-run')[i];
+      const card = button?.closest('.rc-card');
+      if (card) {
+        card.__auditRunStarted = false;
+        new MutationObserver(() => {
+          if (card.dataset.state === 'running') card.__auditRunStarted = true;
+        }).observe(card, { attributes:true, attributeFilter:['data-state'] });
+      }
+      document.querySelectorAll('.cf-btn-run,.rc-run')[i]?.click();
+    }, index);
     let runSettled = true;
     try {
       await page.waitForFunction(({ i, selector }) => {
@@ -917,6 +963,10 @@ async function preflightOpenClaw() {
         if (flow) {
           const status = (flow.querySelector('.cf-status-bar')?.textContent || '').trim();
           return !flow?.querySelector('.cf-panel.running') && !!status;
+        }
+        const card = button?.closest('.rc-card');
+        if (card) {
+          return card.__auditRunStarted && ['succeeded', 'failed', 'stopped'].includes(card.dataset.state);
         }
         return !!button && !/stop/i.test(button.textContent || '');
       }, { i:index, selector:runnableSelector }, { timeout:CELL_TIMEOUT_MS });
@@ -993,6 +1043,9 @@ async function preflightOpenClaw() {
   const unrecoveredResourceErrors = failedResourceEvents.filter(event => !recoveredOrders.has(event.order));
   console.log('RECOVERED_TRANSIENTS:', JSON.stringify(recoveredResourceEvents));
   console.log('UNRECOVERED_RESOURCE_ERRORS:', JSON.stringify(unrecoveredResourceErrors));
+  console.log('CANCELLED_AFTER_RESPONSE:', JSON.stringify(cancelledAfterResponse.map(event => ({
+    order:event.order, url:event.url, status:event.responseStatus, cellIndex:event.cellIndex, stream:event.stream,
+  }))));
 
   const nodeErr = Object.values(nodeStatus).some(v => v.error);
   const cellErr = cellRuns.some(cell => cell.runtimeError);
