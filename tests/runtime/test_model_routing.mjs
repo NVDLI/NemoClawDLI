@@ -484,16 +484,23 @@ test('public chatStream Stop during a callback cancels before further callbacks 
   assert.equal(metadata,0);
 });
 
-test('only the former NVIDIA hosted embedding default migrates', () => {
+test('only the former NVIDIA hosted embedding defaults migrate', () => {
   const previous = globalThis.localStorage;
   globalThis.localStorage = memoryStorage();
   const oldModel = 'nvidia/llama-nemotron-embed-vl-1b-v2';
+  const retired = 'nvidia/nemotron-3-embed-1b';
   try {
-    assert.equal(getEmbeddingModelId(), 'nvidia/nemotron-3-embed-1b');
+    assert.equal(getEmbeddingModelId(), 'nvidia/nemotron-3.5-embed-1b');
+    localStorage.setItem('nemoclaw_embedding_model_id_v1', retired);
+    assert.equal(getEmbeddingModelId(), 'nvidia/nemotron-3.5-embed-1b');
+    localStorage.setItem('nemoclaw_embedding_model_id_v1', `${retired}-custom`);
+    assert.equal(getEmbeddingModelId(), `${retired}-custom`);
     localStorage.setItem('nemoclaw_embedding_model_id_v1', oldModel);
-    assert.equal(getEmbeddingModelId(), 'nvidia/nemotron-3-embed-1b');
+    assert.equal(getEmbeddingModelId(), 'nvidia/nemotron-3.5-embed-1b');
     setEmbeddingApiBaseUrl('https://models.example.test/v1');
     assert.equal(getEmbeddingModelId(), oldModel);
+    localStorage.setItem('nemoclaw_embedding_model_id_v1', retired);
+    assert.equal(getEmbeddingModelId(), retired);
     setEmbeddingApiBaseUrl(DEFAULT_MODEL_API_BASE_URL);
     localStorage.setItem('nemoclaw_embedding_model_id_v1', `${oldModel}-custom`);
     assert.equal(getEmbeddingModelId(), `${oldModel}-custom`);
@@ -633,7 +640,7 @@ test('embedding route shares relay selection but keeps its own endpoint', async 
     assert.deepEqual(relayed, {
       mode:'direct',
       url:'https://nvidia-api-cors-proxy.experiments.courses.nvidia.com/v1',
-      model:'nvidia/nemotron-3-embed-1b',
+      model:'nvidia/nemotron-3.5-embed-1b',
       needsKey:true,
       iframeProxy:true,
     });

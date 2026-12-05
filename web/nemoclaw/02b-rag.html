@@ -298,7 +298,7 @@
     </ul>
     <p>A reliable index pins the embedding model id alongside each cached vector
     and refuses to mix versions. The canonical pin for this course is
-    <code>nvidia/nemotron-3-embed-1b</code>, served by
+    <code>nvidia/nemotron-3.5-embed-1b</code>, served by
     integrate.api.nvidia.com through the course relay.</p>
   </div>
 
@@ -461,8 +461,8 @@ function completeAnswer(response) {
 
 // Basic top-K: embed, rank by cosine similarity, answer from the top chunks.
 const embeddingConfig = await helpers.getEmbeddingConfig();
-const chunkVecs = await helpers.embed(CORPUS.map(d => d.text), { model: "nvidia/nemotron-3-embed-1b", inputType: "passage" });
-const [qVec]    = await helpers.embed(QUESTION, { model: "nvidia/nemotron-3-embed-1b", inputType: "query" });
+const chunkVecs = await helpers.embed(CORPUS.map(d => d.text), { model: "nvidia/nemotron-3.5-embed-1b", inputType: "passage" });
+const [qVec]    = await helpers.embed(QUESTION, { model: "nvidia/nemotron-3.5-embed-1b", inputType: "query" });
 const currentEmbeddingConfig = await helpers.getEmbeddingConfig();
 if (embeddingConfig.url !== currentEmbeddingConfig.url || embeddingConfig.model !== currentEmbeddingConfig.model)
   throw new Error('The corpus or embedding configuration changed; rebuild the index.');
@@ -595,7 +595,7 @@ helpers.log("Compare which families each answer supports. The summary route saw 
       autorun: true,
       code: `// Try-it artifact: loads a PREBUILT vector index (corpus embedded offline by
 // Use the prebuilt corpus index, then embed only the live question each turn.
-const MODEL_PIN = "nvidia/nemotron-3-embed-1b";   // the prebuilt index is valid only for this model
+const MODEL_PIN = "nvidia/nemotron-3.5-embed-1b";   // the prebuilt index is valid only for this model
 const CORPUS = [
   "An agent loop wraps a stateless model in a cycle: read the messages, decide, call a tool, append the result, repeat until finish_reason is stop.",
   "ReAct interleaves reasoning and acting: the model thinks, optionally calls a tool, reads the observation, and re-plans before answering.",
@@ -711,7 +711,7 @@ const EXAMPLE = 0; // Try 0, 1, 2, or 3.
 const text = EXAMPLES[EXAMPLE];
 
 const [v] = await helpers.embed(text, {
-  model:     "nvidia/nemotron-3-embed-1b",
+  model:     "nvidia/nemotron-3.5-embed-1b",
   inputType: "passage",
 });
 const preview = v.slice(0, 16).map(x => +x.toFixed(4));
@@ -780,7 +780,7 @@ const corpus = [...state.corpus];
 const config = await helpers.getEmbeddingConfig();
 const indexConfig = JSON.stringify([config.url, config.model]);
 const vecs = await helpers.embed(corpus, {
-  model:     "nvidia/nemotron-3-embed-1b",
+  model:     "nvidia/nemotron-3.5-embed-1b",
   inputType: "passage",
 });
 const current = await helpers.getEmbeddingConfig();
@@ -812,7 +812,7 @@ if (!state.index || state.indexConfig !== indexConfig || state.indexCorpus !== J
   throw new Error('The corpus or embedding configuration changed; rebuild the index.');
 const query = state.query, index = state.index;
 const [qv] = await helpers.embed(query, {
-  model:     "nvidia/nemotron-3-embed-1b",
+  model:     "nvidia/nemotron-3.5-embed-1b",
   inputType: "query",
 });
 const current = await helpers.getEmbeddingConfig();
@@ -883,7 +883,7 @@ const chunks = state.chunks.map(chunk => ({ ...chunk }));
 const config = await helpers.getEmbeddingConfig();
 const indexConfig = JSON.stringify([config.url, config.model]);
 const vecs = await helpers.embed(chunks.map(c => c.text), {
-  model:     "nvidia/nemotron-3-embed-1b",
+  model:     "nvidia/nemotron-3.5-embed-1b",
   inputType: "passage",
 });
 const current = await helpers.getEmbeddingConfig();
@@ -919,7 +919,7 @@ if (!state.chunkIndex || state.chunkIndexConfig !== indexConfig || state.indexed
 if (state.chunkSource !== JSON.stringify(state.docs)) throw new Error('Parent documents changed; split and index them again.');
 const query = state.query, index = state.chunkIndex;
 const [qv] = await helpers.embed(query, {
-  model:     "nvidia/nemotron-3-embed-1b",
+  model:     "nvidia/nemotron-3.5-embed-1b",
   inputType: "query",
 });
 const current = await helpers.getEmbeddingConfig();

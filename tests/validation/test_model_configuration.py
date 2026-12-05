@@ -20,7 +20,7 @@ DEFAULT = "nvidia/nemotron-3.5-lightning-30b-a3b"
 APPROVED = {
     DEFAULT,
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-    "nvidia/nemotron-3-embed-1b",
+    "nvidia/nemotron-3.5-embed-1b",
 }
 MODEL_ID = re.compile(r'''["']((?:nvidia|openai|qwen)/[A-Za-z0-9][A-Za-z0-9._/-]*)["']''')
 SOURCE_SUFFIXES = {".html", ".js", ".json", ".mjs", ".py"}
