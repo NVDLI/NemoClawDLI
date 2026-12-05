@@ -8,12 +8,34 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
+import re
 import shutil
 from pathlib import Path
 
 
 SCHEMA = "dli-cdn-publication/2"
 PRIMARY_COURSE = "nemoclaw"
+# Course pages load the learner activity runtime from ../activity/ beside each language's course root.
+ACTIVITY_ROOT = "activity"
+# What a browser loads from a course file, when the reference climbs out of the file's folder:
+# element sources, stylesheet links, ES module imports, module-relative URLs, and CSS url().
+# Navigation links and CommonJS require() calls inside vendored bundles are not loads.
+_CLIMB = r"""((?:\.\./)+[A-Za-z0-9_][^"'`)\s?#]*)"""
+_LOAD_REFERENCE = re.compile(
+    r"""(?i:\bsrc\s*=\s*["'])""" + _CLIMB
+    + r"""|(?i:<link\b[^>]*?\bhref\s*=\s*["'])""" + _CLIMB
+    + r"""|\b(?:import|export)\b[^"'`;()]*?\bfrom\s*["']""" + _CLIMB
+    + r"""|\bimport\s*\(?\s*["']""" + _CLIMB
+    + r"""|\bnew\s+URL\(\s*["']""" + _CLIMB + r"""["']\s*,\s*import\.meta\.url"""
+    + r"""|\burl\(\s*["']?""" + _CLIMB,  # CSS url(); case-sensitive so JavaScript's new URL( is not one
+)
+# A relative link to a bare folder. The CDN origin serves no folder index and answers 403.
+_FOLDER_LINK = re.compile(
+    r"""(?:\b(?:href|src|action)\s*=\s*["']|\burl=)(?![a-z][a-z0-9+.-]*:|/|#)([^"'#?;>\s]*/)(?=[#?"';>\s])""",
+    re.IGNORECASE,
+)
+_PAGE_SUFFIXES = {".html", ".js", ".mjs", ".css"}
 
 
 def _copy_tree(source: Path, destination: Path) -> None:
@@ -26,6 +48,40 @@ def _copy_tree(source: Path, destination: Path) -> None:
             target = destination / path.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
+
+
+def _missing_sibling_roots(output: Path, site_roots: list[str]) -> list[str]:
+    """Return site-root folders that published course pages load but the publication lacks.
+
+    Each language's course sits at <site root>/nemoclaw/. A course file that reaches a folder beside
+    it (../activity/ today) needs that folder in the same site root, or the page fails on the CDN.
+    """
+    missing: set[str] = set()
+    for site_root in site_roots:
+        site = output / site_root if site_root else output
+        course = site / PRIMARY_COURSE
+        for path in course.rglob("*"):
+            if not path.is_file() or path.suffix not in _PAGE_SUFFIXES:
+                continue
+            directory = path.parent.relative_to(site).as_posix()
+            for match in _LOAD_REFERENCE.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                reference = next(group for group in match.groups() if group)
+                target = posixpath.normpath(posixpath.join(directory, reference))
+                if target.startswith("../") or "/" not in target:
+                    continue  # above the site root, or a site-root file such as languages.json
+                folder = target.split("/", 1)[0]
+                if folder != PRIMARY_COURSE and not (site / folder).is_dir():
+                    missing.add(posixpath.join(site_root, folder) + "/")
+    return sorted(missing)
+
+
+def _folder_links(output: Path) -> list[str]:
+    """Return published pages that link to a bare folder, which the CDN origin refuses."""
+    found = []
+    for path in sorted(output.rglob("*.html")):
+        for match in _FOLDER_LINK.finditer(path.read_text(encoding="utf-8", errors="replace")):
+            found.append(f"{path.relative_to(output).as_posix()} -> {match.group(1)}")
+    return found
 
 
 def prepare(candidate: Path, output: Path, plan_path: Path, request: dict[str, object]) -> dict[str, object]:
@@ -54,15 +110,24 @@ def prepare(candidate: Path, output: Path, plan_path: Path, request: dict[str, o
         _copy_tree(english_root / PRIMARY_COURSE, output / PRIMARY_COURSE)
         if (english_root / "shared").is_dir():
             _copy_tree(english_root / "shared", output / "shared")
+        if (english_root / ACTIVITY_ROOT).is_dir():
+            _copy_tree(english_root / ACTIVITY_ROOT, output / ACTIVITY_ROOT)
     for language in requested:
         if language == "en":
             continue
         _copy_tree(candidate / language / PRIMARY_COURSE, output / language / PRIMARY_COURSE)
+        if (candidate / language / ACTIVITY_ROOT).is_dir():
+            _copy_tree(candidate / language / ACTIVITY_ROOT, output / language / ACTIVITY_ROOT)
+    site_roots = ["" if language == "en" else language for language in requested]
+    missing = _missing_sibling_roots(output, site_roots)
+    if missing:
+        raise ValueError(f"course pages load folders the publication does not carry: {', '.join(missing)}")
 
     for name in ("LICENSE", "THIRD_PARTY_LICENSES.md", "THIRD-PARTY-NOTICES.md"):
         if (candidate / name).is_file():
             shutil.copy2(candidate / name, output / name)
-    entry = f"{PRIMARY_COURSE}/" if "en" in requested else f"{requested[0]}/{PRIMARY_COURSE}/"
+    # Name the entry file: the CDN origin answers 403 for a bare folder.
+    entry = f"{PRIMARY_COURSE}/index.html" if "en" in requested else f"{requested[0]}/{PRIMARY_COURSE}/index.html"
     if not (candidate / "index.html").is_file() or "en" not in requested:
         (output / "index.html").write_text(
             f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={entry}">'
@@ -84,6 +149,9 @@ def prepare(candidate: Path, output: Path, plan_path: Path, request: dict[str, o
         shutil.copy2(candidate / "index.html", output / "index.html")
     if (candidate / "branches.json").is_file():
         shutil.copy2(candidate / "branches.json", output / "branches.json")
+    folder_links = _folder_links(output)
+    if folder_links:
+        raise ValueError(f"published pages link to bare folders the CDN refuses: {'; '.join(folder_links[:5])}")
 
     files = []
     for path in sorted(item for item in output.rglob("*") if item.is_file()):

@@ -25,8 +25,12 @@ from pathlib import Path, PurePosixPath
 SCHEMA = "dli-cdn-publication/2"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CONFIG = Path("/etc/dli-course-publisher.json")
+# Each language owns its course root and the activity runtime its pages load from ../activity/.
 COURSE_PREFIXES = {
-    "nemoclaw": ("nemoclaw/", "shared/", "es/nemoclaw/", "pt/nemoclaw/"),
+    "nemoclaw": (
+        "nemoclaw/", "shared/", "activity/",
+        "es/nemoclaw/", "es/activity/", "pt/nemoclaw/", "pt/activity/",
+    ),
 }
 STABLE_ROOT_FILES = {
     "index.html", "languages.json", "branches.json", "LICENSE",

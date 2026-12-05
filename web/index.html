@@ -229,7 +229,7 @@
       <div class="switcher-row">
         <select id="branch-select" aria-label="Detected branch previews"></select>
         <button type="button" id="branch-open">Open</button>
-        <a class="secondary" id="branch-prod" href="nemoclaw/">Production</a>
+        <a class="secondary" id="branch-prod" href="nemoclaw/index.html">Production</a>
       </div>
       <div class="switcher-meta" id="branch-meta"></div>
     </section>
@@ -261,6 +261,15 @@
 </main>
 
 <script>
+// Course roots in languages.json and branches.json are folders. Static origins such as the DLI CDN
+// answer 403 for a bare folder, so every navigation names the folder's index.html.
+function courseEntryUrl(href) {
+  if (!href) return null;
+  var target = new URL(href, window.location.href);
+  if (target.pathname.slice(-1) === "/") target.pathname += "index.html";
+  return target.href;
+}
+
 // Persist LMS launch tokens into Jupyter cookies before course modules load.
 // Keep static course pages same-tab so browser state and back navigation survive.
 (function () {
@@ -339,7 +348,7 @@
     sel.addEventListener("change", paint);
     open.addEventListener("click", function () {
       var destination = languageDestinations.get(sel.value);
-      if (destination) window.location.assign(destination);
+      if (destination) window.location.assign(courseEntryUrl(destination));
     });
     paint();
     box.classList.add("ready");
@@ -362,10 +371,8 @@
     } catch (_) { return null; }
   }
   function targetUrl(branch, manifestUrl) {
-    return branch ? sameOriginUrl(branch.url, manifestUrl) : null;
-  }
-  function probeUrl(url) {
-    return url ? url.replace(/\/?$/, "/index.html") : null;
+    // The probe, the selector, and the Production link all use the entry file the probe proved.
+    return branch ? courseEntryUrl(sameOriginUrl(branch.url, manifestUrl)) : null;
   }
   var manifestUrl = new URL(document.documentElement.lang === "en" ? "branches.json" : "../branches.json", window.location.href);
   fetch(manifestUrl, { cache: "no-store" }).then(function (r) {
@@ -377,7 +384,7 @@
     }) : [];
     return Promise.all(candidates.map(function (b) {
       var url = targetUrl(b, manifestUrl);
-      return fetch(probeUrl(url), { method: "HEAD", cache: "no-store" }).then(function (r) {
+      return fetch(url, { method: "HEAD", cache: "no-store" }).then(function (r) {
         return r.ok ? b : null;
       }).catch(function () { return null; });
     })).then(function (checked) {
@@ -399,7 +406,7 @@
     var current = branches.find(function (b) { return b.current; });
     if (current) sel.value = targetUrl(current, manifestUrl);
     var production = branches.find(function (b) { return b.kind === "production"; });
-    if (prod) prod.href = targetUrl(production, manifestUrl) || sameOriginUrl(data.production_url, manifestUrl) || prod.href;
+    if (prod) prod.href = targetUrl(production, manifestUrl) || courseEntryUrl(sameOriginUrl(data.production_url, manifestUrl)) || prod.href;
     function paint() {
       var opt = sel.options[sel.selectedIndex];
       meta.textContent = opt ? ("Selected: " + opt.dataset.name + " (" + opt.dataset.kind + ")") : "";
