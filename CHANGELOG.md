@@ -12,9 +12,11 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
   custom embedding service keeps its own model. Thanks to Pini (@pinikop) for the report.
 
 - Update the browser bundle to zod 4.6.7, @langchain/core 1.5.0, @langchain/langgraph 1.7.5, and
-  @langchain/openai 1.5.8; the scanner tools to cyclonedx-bom 8.0.1 and pip 26.3; and the CodeQL
-  Action to 4.39.3. Tool schemas sent to models now declare JSON Schema 2020-12. Tool calls, argument
-  checks, and the agent loop are unchanged. Thanks to Dependabot for the scanner and Action proposals.
+  @langchain/openai 1.5.8; the scanner tools to cyclonedx-bom 8.0.1 and pip 26.3; the material tools
+  to lxml 6.2.1, markdownify 1.2.4, and soupsieve 4.1.4; the CodeQL Action to 4.39.5; and the
+  dependency review Action to 5.0.1. Tool schemas sent to models now declare JSON Schema 2020-12. Tool
+  calls, argument checks, and the agent loop are unchanged. Thanks to Dependabot for the scanner,
+  material-tool, and Action proposals.
 
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones

@@ -209,9 +209,9 @@ Sources of truth are the exact lock files named in the Scope column. The same pa
 | security-tooling | lark | 1.3.1 | MIT | [PyPI](https://pypi.org/pypi/lark/1.3.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | license-expression | 30.4.4 | Apache-2.0 | [PyPI](https://pypi.org/pypi/license-expression/30.4.4/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | lxml | 6.1.1 | BSD-3-Clause | [PyPI](https://pypi.org/pypi/lxml/6.1.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| material-tooling | lxml | 6.1.3 | BSD-3-Clause | [PyPI](https://pypi.org/pypi/lxml/6.1.3/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
+| material-tooling | lxml | 6.2.1 | BSD-3-Clause | [PyPI](https://pypi.org/pypi/lxml/6.2.1/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
 | security-tooling | markdown-it-py | 4.2.0 | MIT | [PyPI](https://pypi.org/pypi/markdown-it-py/4.2.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| material-tooling | markdownify | 1.2.3 | MIT | [PyPI](https://pypi.org/pypi/markdownify/1.2.3/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
+| material-tooling | markdownify | 1.2.4 | MIT | [PyPI](https://pypi.org/pypi/markdownify/1.2.4/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
 | security-tooling | mdurl | 0.1.2 | MIT | [PyPI](https://pypi.org/pypi/mdurl/0.1.2/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | msgpack | 1.2.3 | Apache-2.0 | [PyPI](https://pypi.org/pypi/msgpack/1.2.3/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | packageurl-python | 0.17.6 | MIT | [PyPI](https://pypi.org/pypi/packageurl-python/0.17.6/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
@@ -233,9 +233,9 @@ Sources of truth are the exact lock files named in the Scope column. The same pa
 | security-tooling | rich | 15.0.0 | MIT | [PyPI](https://pypi.org/pypi/rich/15.0.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | rpds-py | 2026.6.3 | MIT | [PyPI](https://pypi.org/pypi/rpds-py/2026.6.3/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | setuptools | 84.2.1 | MIT | [PyPI](https://pypi.org/pypi/setuptools/84.2.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| material-tooling, security-tooling | six | 1.17.0 | MIT | [PyPI](https://pypi.org/pypi/six/1.17.0/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
+| security-tooling | six | 1.17.0 | MIT | [PyPI](https://pypi.org/pypi/six/1.17.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | sortedcontainers | 2.4.0 | Apache-2.0 | [PyPI](https://pypi.org/pypi/sortedcontainers/2.4.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| material-tooling | soupsieve | 4.1.2 | MIT | [PyPI](https://pypi.org/pypi/soupsieve/4.1.2/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
+| material-tooling | soupsieve | 4.1.4 | MIT | [PyPI](https://pypi.org/pypi/soupsieve/4.1.4/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock) |
 | security-tooling | tomli | 2.4.1 | MIT | [PyPI](https://pypi.org/pypi/tomli/2.4.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | tomli-w | 1.2.0 | MIT | [PyPI](https://pypi.org/pypi/tomli-w/1.2.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | material-tooling, security-tooling | typing-extensions | 4.16.0 | PSF-2.0 | [PyPI](https://pypi.org/pypi/typing-extensions/4.16.0/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
