@@ -5,6 +5,12 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 ## Unreleased
 
+- Move Module 2b's embeddings to `nvidia/nemotron-3.5-embed-1b`. NVIDIA retired
+  `nvidia/nemotron-3-embed-1b` on 2026-11-23, so every embedding cell and the Try-it artifact on 2b
+  failed with HTTP 410. The prebuilt document and example-query vectors are rebuilt with the new
+  model, a saved setting that still names a retired hosted default moves to the new one, and a
+  custom embedding service keeps its own model. Thanks to Pini (@pinikop) for the report.
+
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones
   it earned meanwhile never reached central Activity. A lab write rejected with 403 now takes the

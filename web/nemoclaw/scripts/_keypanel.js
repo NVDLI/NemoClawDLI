@@ -109,7 +109,7 @@ export function mountKeyPanel(container, opts = {}) {
                  placeholder="https://integrate.api.nvidia.com/v1" autocomplete="off" spellcheck="false"/></label>
           <label>Embedding model ID
           <input type="text" class="embedding-model-id" value="${_attr(embeddingModelId)}"
-                 placeholder="nvidia/nemotron-3-embed-1b" autocomplete="off" spellcheck="false"/></label>
+                 placeholder="nvidia/nemotron-3.5-embed-1b" autocomplete="off" spellcheck="false"/></label>
           <label>Embedding API bearer key
           <input type="password" class="embedding-api-key" placeholder="${getEmbeddingKey() ? "saved separately" : "nvapi-&hellip;"}" autocomplete="off" spellcheck="false"/></label>
         </details>
