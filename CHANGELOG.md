@@ -30,6 +30,10 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
   the Chromium it was built for. The 1.65.1 image still runs Node 26 without corepack, which the
   GitLab browser jobs already install. Thanks to Dependabot for the proposal in #228.
 
+- Move Playwright to 1.65.2 in the same places, still on Chromium build 1255; the scanner tools to
+  cyclonedx-bom 9.0.2 with cyclonedx-python-lib 11.14.0, which 9.0 requires to be 11.12 or later; and
+  the setup-node Action to 7.2.0. Thanks to Dependabot for the proposals in #228, #237, and #238.
+
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones
   it earned meanwhile never reached central Activity. A lab write rejected with 403 now takes the
