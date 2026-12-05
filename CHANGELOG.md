@@ -18,6 +18,11 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
   calls, argument checks, and the agent loop are unchanged. Thanks to Dependabot for the scanner,
   material-tool, and Action proposals.
 
+- Move Playwright to 1.65.1 in the runtime lock, the browser runtime contract, every GitLab browser
+  job image (pinned by digest), and the license table together, so CI keeps pairing the driver with
+  the Chromium it was built for. The 1.65.1 image still runs Node 26 without corepack, which the
+  GitLab browser jobs already install. Thanks to Dependabot for the proposal in #228.
+
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones
   it earned meanwhile never reached central Activity. A lab write rejected with 403 now takes the

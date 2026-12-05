@@ -25,7 +25,7 @@ include:
 SCA_JOBS = ("security_browser_sca", "security_sca", "security_python_sca")
 PRIVILEGED_DIGESTS = {
     ".gitlab/ci/privileged.yml": "1b143eb94e21e2f2f5e68e8496146fc926bc6bbb86ccb237cfbe9e7baca7c9e0",
-    ".gitlab/ci/privileged-child.yml": "ca8f3bef8344a1fe9ec93e323ade8a77aed8c7e66ca9255bf7a562ea4353156a",
+    ".gitlab/ci/privileged-child.yml": "504d8afd5f92ccd0de8d0ded86b6cbeb4cfb7dd2dc9ae4c9e4f6c0415554cbaa",
 }
 OWNER_PATHS = (
     "/.gitlab-ci.yml",
