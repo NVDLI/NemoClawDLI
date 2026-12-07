@@ -7,11 +7,6 @@
     "web/nemoclaw/assets/figures/03a-nemoclaw-workflow.svg"
   ],
   "values": {
-    "link.1511a6aba9a1": {
-      "type": "link",
-      "source": "<a href=\"https://docs.anthropic.com/en/docs/claude-code/overview\" target=\"_blank\" rel=\"noopener\">Anthropic,\n            <em>Claude Code</em> (docs)</a>. The directory-as-session pattern that the next page edits to change what\n          OpenClaw is.",
-      "value": "<a href=\"https://docs.anthropic.com/en/docs/claude-code/overview\" target=\"_blank\" rel=\"noopener\">Anthropic, <em>Claude Code</em> (docs)</a>. El patrón de directorio como sesión que la siguiente página aplica al editar la configuración de OpenClaw."
-    },
     "link.1be52ce4d6ee": {
       "type": "link",
       "source": "Comprehensive list at <a href=\"04c-going-further.html#refs\">Going Further ·\n          References</a>.",
@@ -32,15 +27,15 @@
       "source": "<strong><a href=\"https://modelcontextprotocol.io/\" target=\"_blank\" rel=\"noopener\">Model Context Protocol (MCP)</a>.</strong> Inside an agent runtime, MCP standardizes tool and context discovery and invocation. It does not carry this browser's gateway traffic.",
       "value": "<strong><a href=\"https://modelcontextprotocol.io/\" target=\"_blank\" rel=\"noopener\">Model Context Protocol (MCP)</a>.</strong> Dentro del runtime de un agente, MCP estandariza el descubrimiento y la invocación de herramientas y contexto. No transporta el tráfico del gateway de este navegador."
     },
-    "link.545abef00491": {
-      "type": "link",
-      "source": "<a href=\"https://platform.openai.com/docs/api-reference/chat\" target=\"_blank\" rel=\"noopener\">OpenAI Chat\n            Completions API</a>. The wire format the model endpoint speaks, including the <code>finish_reason</code>\n          field this page surfaces.",
-      "value": "<a href=\"https://platform.openai.com/docs/api-reference/chat\" target=\"_blank\" rel=\"noopener\">OpenAI Chat Completions API</a>. El formato del endpoint del modelo, incluido el campo <code>finish_reason</code> que muestra esta página."
-    },
     "link.547bfd828fe0": {
       "type": "link",
       "source": "<p><strong>What it is:</strong> The bearer key saved with the active model endpoint.\nNVIDIA API keys start with <code>nvapi-</code>.</p>\n<p><strong>How to get one:</strong> Sign in at <a href=\"${NVIDIA_BUILD_URL}\" target=\"_blank\" rel=\"noopener\">build.nvidia.com</a>\n→ API Keys → Generate Key.</p>\n<p><strong>Running locally:</strong> Same key works everywhere. Store it as an environment variable\n(<code>NVIDIA_API_KEY</code>) rather than pasting it into code.</p>",
       "value": "<p><strong>Qué es:</strong> la clave bearer guardada con el endpoint activo.\nLas claves de la API de NVIDIA empiezan por <code>nvapi-</code>.</p>\n<p><strong>Cómo obtener una:</strong> inicia sesión en <a href=\"${NVIDIA_BUILD_URL}\" target=\"_blank\" rel=\"noopener\">build.nvidia.com</a>\ny elige API Keys → Generate Key.</p>\n<p><strong>Ejecución local:</strong> la misma clave funciona en todos los entornos. Guárdala en la variable de entorno\n<code>NVIDIA_API_KEY</code>, en lugar de pegarla en el código.</p>"
+    },
+    "link.6cb421581418": {
+      "type": "link",
+      "source": "<a href=\"https://developers.openai.com/api/reference/resources/chat\" target=\"_blank\" rel=\"noopener\">OpenAI Chat\n            Completions API</a>. The wire format the model endpoint speaks, including the <code>finish_reason</code>\n          field this page surfaces.",
+      "value": "<a href=\"https://developers.openai.com/api/reference/resources/chat\" target=\"_blank\" rel=\"noopener\">OpenAI Chat Completions API</a>. El formato del endpoint del modelo, incluido el campo <code>finish_reason</code> que muestra esta página."
     },
     "link.6d40c8e77b7f": {
       "type": "link",
@@ -61,6 +56,11 @@
       "type": "link",
       "source": "Open the\n        <a href=\"https://brev.nvidia.com/launchable/deploy/now?launchableID=env-3Azt0aYgVNFEuz7opyx3gscmowS&amp;ncid=ref-dli-759990\"\n          target=\"_blank\" rel=\"noopener\">NemoClaw launchable</a> and sign in.",
       "value": "Abre el <a href=\"https://brev.nvidia.com/launchable/deploy/now?launchableID=env-3Azt0aYgVNFEuz7opyx3gscmowS&amp;ncid=ref-dli-759990\" target=\"_blank\" rel=\"noopener\">launchable de NemoClaw</a> e inicia sesión."
+    },
+    "link.e688c1198bd5": {
+      "type": "link",
+      "source": "<a href=\"https://code.claude.com/docs/en/overview\" target=\"_blank\" rel=\"noopener\">Anthropic,\n            <em>Claude Code</em> (docs)</a>. The directory-as-session pattern that the next page edits to change what\n          OpenClaw is.",
+      "value": "<a href=\"https://code.claude.com/docs/en/overview\" target=\"_blank\" rel=\"noopener\">Anthropic, <em>Claude Code</em> (docs)</a>. El patrón de directorio como sesión que la siguiente página aplica al editar la configuración de OpenClaw."
     },
     "rich.00d188488ec3": {
       "type": "rich",
@@ -87,20 +87,10 @@
       "source": "\n      <p>Anyone who can read the launchable environment can read that token,\n        and a reader of the token is an operator with everything above. Module 4\n        turns this from a convenience into the central security question.</p>\n    ",
       "value": "<p>Cualquiera que pueda leer el entorno del launchable también puede leer ese token; quien posea el token es un operador con todas las capacidades anteriores. El Módulo 4 convierte esta comodidad en la pregunta central de seguridad.</p>"
     },
-    "rich.32c87b138c97": {
-      "type": "rich",
-      "source": "\n      <p>Reaching the launchable and operating its gateway require separate credentials:</p>\n      <ul>\n        <li><strong>Launchable access.</strong> The browser session reaches the host.</li>\n        <li><strong>Gateway authority.</strong> The gateway token authorizes JSON-RPC calls.</li>\n      </ul>\n      <p>After launchable authentication, <code>GET /api/agent</code> returns the gateway token under\n        <code>agent.dashboardUrl</code>. Leave the token field blank and let the probe fill it in.</p>\n    ",
-      "value": "<p>Para acceder al launchable y operar su gateway se requieren credenciales distintas:</p><ul><li><strong>Acceso al launchable.</strong> La sesión del navegador permite alcanzar el host.</li><li><strong>Autoridad del gateway.</strong> El token del gateway autoriza las llamadas JSON-RPC.</li></ul><p>Después de autenticarte en el launchable, <code>GET /api/agent</code> devuelve el token del gateway en <code>agent.dashboardUrl</code>. Deja vacío el campo del token y permite que la sonda lo complete.</p>"
-    },
     "rich.3fe781eb137f": {
       "type": "rich",
       "source": "\n      <strong>The session key is all the client sends to identify a conversation.</strong>\n      From that one string the gateway resolves the full session server-side before every\n      call, so the client never has to ship the transcript itself. Distinct session IDs separate conversations. The gateway may also accept aliases,\n      such as a short key and its canonical <code>agent:&lt;agent-id&gt;:&lt;key&gt;</code> form,\n      for the same conversation.\n    ",
       "value": "\n      <strong>La clave de sesión es lo único que envía el cliente para identificar una conversación.</strong>\n      A partir de esa cadena, la puerta de enlace resuelve la sesión completa en el servidor antes de cada llamada,\n      por lo que el cliente no tiene que enviar la transcripción. Los identificadores de sesión distintos separan las conversaciones.\n      La puerta de enlace también puede aceptar alias para una misma conversación,\n      como una clave corta y su forma canónica <code>agent:&lt;agent-id&gt;:&lt;key&gt;</code>.\n    "
-    },
-    "rich.43335edc5e0a": {
-      "type": "rich",
-      "source": "Supported NemoClaw launchables normally report <code>tools.toolSearch=false</code>. A custom configuration can still enable it, so the health check reads the live value before Recover changes anything:",
-      "value": "Los launchables compatibles de NemoClaw suelen mostrar <code>tools.toolSearch=false</code>. Una configuración personalizada aún puede activarlo, por lo que la comprobación de estado lee el valor activo antes de que Recuperar cambie algo:"
     },
     "rich.476ad58d04d0": {
       "type": "rich",
@@ -111,6 +101,11 @@
       "type": "rich",
       "source": "\n          In this lesson, you will connect the browser to the launchable, inspect its four connection paths, use one\n          direct model call as a control, send a tool-using agent turn through the gateway, and prove that a\n          <code>sessionKey</code> restores history the client did not resend.\n        ",
       "value": "En esta lección, conectarás el navegador al launchable, inspeccionarás sus cuatro rutas de conexión, usarás una llamada directa al modelo como control, enviarás un turno del agente con herramientas a través del gateway y comprobarás que una <code>sessionKey</code> restaura el historial que el cliente no reenvió."
+    },
+    "rich.54a953b59f1d": {
+      "type": "rich",
+      "source": "\n      <p>Reaching the launchable and operating its gateway require separate credentials:</p>\n      <ul>\n        <li><strong>Launchable access.</strong> The browser session reaches the host.</li>\n        <li><strong>Gateway authority.</strong> The gateway token authorizes JSON-RPC calls.</li>\n      </ul>\n      <p>After launchable authentication, <code>GET /api/agent</code> describes the running agent.\n        Older launchables return the gateway token under <code>agent.dashboardUrl</code>. Current ones\n        return a one-use <code>/api/agent/launch</code> handoff instead, so the probe reads the token\n        through the launchable terminal and pairs this browser as a signed device. Leave the token\n        field blank and let the probe fill it in.</p>\n    ",
+      "value": "<p>Para acceder al launchable y operar su gateway se requieren credenciales distintas:</p><ul><li><strong>Acceso al launchable.</strong> La sesión del navegador permite alcanzar el host.</li><li><strong>Autoridad del gateway.</strong> El token del gateway autoriza las llamadas JSON-RPC.</li></ul><p>Después de autenticarte en el launchable, <code>GET /api/agent</code> describe el agente en ejecución. Los launchables anteriores devuelven el token del gateway en <code>agent.dashboardUrl</code>. Los actuales devuelven en su lugar un traspaso de un solo uso, <code>/api/agent/launch</code>, por lo que la sonda lee el token a través del terminal del launchable y empareja este navegador como un dispositivo firmado. Deja vacío el campo del token y permite que la sonda lo complete.</p>"
     },
     "rich.6096a1ee9fc6": {
       "type": "rich",
@@ -157,6 +152,11 @@
       "source": "The gateway token authorizes JSON-RPC calls on <code>/cli/gateway</code>.",
       "value": "El token del gateway autoriza las llamadas JSON-RPC en <code>/cli/gateway</code>."
     },
+    "rich.a18cf132568b": {
+      "type": "rich",
+      "source": "Current NemoClaw launchables set <code>tools.toolSearch</code> to <code>{\"mode\":\"tools\"}</code>, OpenClaw's structured Tool Search, and their Nemotron route still calls <code>exec</code> directly. Older launchables report <code>false</code>, or <code>true</code> when a custom configuration turned on the code bridge. The health check reads the live value before Recover changes anything:",
+      "value": "Los launchables actuales de NemoClaw configuran <code>tools.toolSearch</code> como <code>{\"mode\":\"tools\"}</code>, la búsqueda estructurada de herramientas (Tool Search) de OpenClaw, y su ruta de Nemotron sigue llamando a <code>exec</code> directamente. Los launchables anteriores muestran <code>false</code>, o <code>true</code> cuando una configuración personalizada activó el puente de código. La comprobación de estado lee el valor activo antes de que Recuperar cambie algo:"
+    },
     "rich.a4058a0ceeef": {
       "type": "rich",
       "source": "<code>models.list</code> enumerates every model the runtime serves.",
@@ -167,6 +167,11 @@
       "source": "<strong>NemoClaw blueprint.</strong> Configures OpenClaw and OpenShell to work together.",
       "value": "<strong>Blueprint de NemoClaw.</strong> Configura OpenClaw y OpenShell para que funcionen juntos."
     },
+    "rich.af11705d8be3": {
+      "type": "rich",
+      "source": "<strong>Cause:</strong> on earlier OpenClaw releases, <code>toolSearch: true</code> makes\n        the model reach its tools by writing code for a bridge (<code>tool_search_code</code> &middot;\n        &ldquo;run bridge code&rdquo;), and the model loops on that bridge instead of calling\n        <code>exec</code>. Current releases retired that bridge.\n      ",
+      "value": "<strong>Causa:</strong> en versiones anteriores de OpenClaw, <code>toolSearch: true</code> hace que el modelo acceda a herramientas escribiendo código para un puente (<code>tool_search_code</code> &middot; &ldquo;run bridge code&rdquo;). El modelo puede quedar atrapado en ese puente en lugar de llamar <code>exec</code>. Las versiones actuales retiraron ese puente."
+    },
     "rich.b052bfa0ce8d": {
       "type": "rich",
       "source": "Find the running <code>my-assistant</code> card and select <strong>Chat with Agent</strong>.",
@@ -176,11 +181,6 @@
       "type": "rich",
       "source": "<strong>Safari:</strong> enable web-developer features in <strong>Settings</strong> →\n        <strong>Advanced</strong> if necessary, open the Web Inspector, then select\n        <strong>Storage</strong> → <strong>Cookies</strong> and the launchable origin.",
       "value": "<strong>Safari:</strong> si es necesario, activa las funciones de desarrollo web en <strong>Settings (Ajustes)</strong> → <strong>Advanced (Avanzado)</strong>, abre el Inspector web y selecciona <strong>Storage (Almacenamiento)</strong> → <strong>Cookies</strong> y el origen del launchable."
-    },
-    "rich.c895310c64f9": {
-      "type": "rich",
-      "source": "<strong>Recovery:</strong> run the health check. If <code>toolSearch</code> is on and the exec probe fails, Recover can turn it off with <code>config.patch</code>. Session clearing and restart remain opt-in.",
-      "value": "<strong>Recuperación:</strong> ejecuta la comprobación de estado. Si <code>toolSearch</code> está activado y falla la sonda de exec, Recuperar puede desactivarlo con <code>config.patch</code>. La limpieza de sesiones y el reinicio siguen siendo opcionales."
     },
     "rich.cd0168ab4a5f": {
       "type": "rich",
@@ -212,10 +212,10 @@
       "source": "<strong>REST (Representational State Transfer).</strong> The direct model control in Step 1 uses one bounded HTTP request and response. An API can still identify server-side state between calls.",
       "value": "<strong>REST (transferencia de estado representacional).</strong> El control directo del modelo del Paso 1 utiliza una solicitud HTTP acotada y su respuesta. Una API puede seguir identificando estado del servidor entre llamadas."
     },
-    "rich.e8a5c7f97701": {
+    "rich.e7ce740e071f": {
       "type": "rich",
-      "source": "<strong>Cause:</strong> toolSearch lets the model reach its tools by writing\n        code for a bridge (<code>tool_search_code</code> &middot; &ldquo;run bridge\n        code&rdquo;), and the model loops on that bridge instead of calling\n        <code>exec</code>.\n      ",
-      "value": "<strong>Causa:</strong> toolSearch permite que el modelo acceda a herramientas escribiendo código para un puente (<code>tool_search_code</code> &middot; &ldquo;run bridge code&rdquo;). El modelo puede quedar atrapado en ese puente en lugar de llamar <code>exec</code>."
+      "source": "<strong>Recovery:</strong> run the health check, which names the live mode: off, structured, or code bridge. If the code bridge is on and the exec probe fails, Recover turns it off with <code>config.patch</code> and leaves structured Tool Search alone. Session clearing and restart remain opt-in.",
+      "value": "<strong>Recuperación:</strong> ejecuta la comprobación de estado, que indica el modo activo: desactivado, estructurado o puente de código. Si el puente de código está activado y falla la sonda de exec, Recuperar lo desactiva con <code>config.patch</code> y no modifica la búsqueda estructurada de herramientas. La limpieza de sesiones y el reinicio siguen siendo opcionales."
     },
     "rich.eef3154c49c6": {
       "type": "rich",
@@ -314,6 +314,11 @@
       "type": "text",
       "source": " chunks",
       "value": " fragmentos"
+    },
+    "text.0e7951771010": {
+      "type": "text",
+      "source": "The healthy path uses exec directly. Recover changes toolSearch only when the live check finds the older code bridge.",
+      "value": "La ruta saludable usa exec directamente. Recuperar cambia toolSearch solo cuando la comprobación activa encuentra el puente de código anterior."
     },
     "text.0f82aca66af9": {
       "type": "text",
@@ -485,11 +490,6 @@
       "source": "models fetch failed: HTTP ",
       "value": "error al obtener los modelos: HTTP "
     },
-    "text.354dbe14bd0d": {
-      "type": "text",
-      "source": "healthy setting",
-      "value": "configuración saludable"
-    },
     "text.35e5a9632e18": {
       "type": "text",
       "source": "Bearer ",
@@ -556,6 +556,11 @@
       "source": "abort",
       "value": "abort",
       "untranslated": "kept English: the reviewed es-ES overlay of web/nemoclaw/03a-kickstart.html carries the canonical source at this unit unchanged"
+    },
+    "text.3ab4c41e0063": {
+      "type": "text",
+      "source": "off, or structured",
+      "value": "desactivado, o"
     },
     "text.3c27de069860": {
       "type": "text",
@@ -876,6 +881,11 @@
       "source": "The diagram compares interfaces used at different layers, not one request path:",
       "value": "El diagrama compara interfaces utilizadas en capas distintas, no una sola ruta de solicitud:"
     },
+    "text.7dff29cc596f": {
+      "type": "text",
+      "source": "toolSearch: true on",
+      "value": "toolSearch: true en"
+    },
     "text.81fc8a8084e3": {
       "type": "text",
       "source": "Three interfaces at different layers: bounded model HTTP, MCP tool integration inside the runtime, and the live WebSocket to the OpenClaw gateway.",
@@ -885,11 +895,6 @@
       "type": "text",
       "source": "available model IDs",
       "value": "ID de los modelos disponibles"
-    },
-    "text.82f713a6ad06": {
-      "type": "text",
-      "source": "The healthy path uses exec directly. Recover changes toolSearch only when the live check finds it enabled.",
-      "value": "La ruta saludable usa exec directamente. Recuperar cambia toolSearch solo cuando la comprobación activa lo encuentra habilitado."
     },
     "text.843a61562402": {
       "type": "text",
@@ -935,6 +940,11 @@
       "source": " tokens thinking; raise MAX_TOKENS)\\\\n\\\\n",
       "value": " tokens thinking; raise MAX_TOKENS)\\\\n\\\\n",
       "untranslated": "kept English: the reviewed es-ES overlay of web/nemoclaw/03a-kickstart.html carries the canonical source at this unit unchanged"
+    },
+    "text.8dc90c79310b": {
+      "type": "text",
+      "source": "no code bridge",
+      "value": "sin puente de código"
     },
     "text.8dccf256f6d5": {
       "type": "text",
@@ -1024,6 +1034,11 @@
       "source": "Connect your launchable in the probe above, then say hi or ask the agent to run whoami and pwd with exec.",
       "value": "Conecta tu launchable en el probe de arriba. Después, saluda o pide al agente que ejecute whoami y pwd con exec."
     },
+    "text.a5b7154b08a2": {
+      "type": "text",
+      "source": "earlier releases",
+      "value": "versiones anteriores"
+    },
     "text.a683c5c5349f": {
       "type": "text",
       "source": "n/a",
@@ -1060,20 +1075,10 @@
       "source": "The settings card mirrors the course model route saved on the home page or in Module 1a. Change\n      it only if the direct probe fails. The course model route and the launchable connection retain\n      separate credentials and state.",
       "value": "La tarjeta de configuración refleja la ruta del modelo del curso guardada en la página de inicio o en el Módulo 1a. Cámbiala solo si falla la sonda directa. La ruta del modelo del curso y la conexión al launchable conservan credenciales y estado separados."
     },
-    "text.abea8c9b2fde": {
-      "type": "text",
-      "source": "custom configuration",
-      "value": "configuración personalizada"
-    },
     "text.ac5740663e09": {
       "type": "text",
       "source": "all four connection checks, as editable code",
       "value": "las cuatro pruebas de conexión, como código editable"
-    },
-    "text.ad6fc89ae222": {
-      "type": "text",
-      "source": "toolSearch ON",
-      "value": "toolSearch activado"
     },
     "text.aea9321e883e": {
       "type": "text",
@@ -1193,6 +1198,16 @@
       "source": "Fetch matching models must return at least one model. Inspect its catalog and filter, then rerun it.",
       "value": "La consulta de modelos debe devolver al menos un modelo. Revisa el catálogo y el filtro, y vuelve a ejecutarla."
     },
+    "text.d0ee05e5d77d": {
+      "type": "text",
+      "source": "code bridge ON",
+      "value": "puente de código activado"
+    },
+    "text.d10f50ef117d": {
+      "type": "text",
+      "source": "Tool Search",
+      "value": "Tool Search estructurado"
+    },
     "text.d139302d30e7": {
       "type": "text",
       "source": "What model are you running on?",
@@ -1250,11 +1265,6 @@
       "type": "text",
       "source": "Compare conversation history before and after reset",
       "value": "Compara el historial antes y después del restablecimiento"
-    },
-    "text.db3326c7e968": {
-      "type": "text",
-      "source": "toolSearch OFF",
-      "value": "toolSearch desactivado"
     },
     "text.dbbe07bb4d13": {
       "type": "text",

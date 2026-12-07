@@ -2350,7 +2350,7 @@ await new Promise((resolve, reject) => {
 export function mountGwRecover(sel) {
   mountCanvasFlow(sel, {
   label: "Detect & recover · health check, then escalating reset",
-  intro: localizeCourseUiText("Health check, conditional repair, and logs for the shared OpenClaw harness. Health check runs a command and reads toolSearch. Recover changes toolSearch only when it is enabled; session clearing and restart are separate opt-ins. Runtime logs tails the log when a run stalls."),
+  intro: localizeCourseUiText("Health check, conditional repair, and logs for the shared OpenClaw harness. Health check runs a command and reads the toolSearch mode. Recover changes toolSearch only when the older code bridge is on; session clearing and restart are separate opt-ins. Runtime logs tails the log when a run stalls."),
   edges: [
     { from: "gw-health", to: "gw-fix" },
   ],
@@ -2371,12 +2371,27 @@ try {
   (envs.environments || []).forEach(e => helpers.log("  env " + e.id + ": " + e.status));
 } catch (e) { helpers.log("  environments.list failed: " + e.message); }
 
-// 2. tools.toolSearch can trap weaker models in bridge-code loops; Recover turns it off.
-let toolSearch = null;
+// 2. Read the live tools.toolSearch value and name its mode.
+// tools.toolSearch has taken three shapes across OpenClaw releases:
+//   false, or {enabled:false}         → off
+//   {mode:"tools"}, {mode:"directory"} → structured Tool Search (the NemoClaw default)
+//   true                              → the tool_search_code bridge on earlier releases
+// Only that code bridge can trap a model in a loop.
+function toolSearchMode(value) {
+  if (value === undefined || value === null) return "not set";
+  if (value === false) return "off";
+  if (value === true) return "code bridge";
+  if (typeof value !== "object" || Array.isArray(value)) return "unrecognized";
+  if (value.enabled === false) return "off";
+  if (value.mode === undefined || value.mode === "tools" || value.mode === "directory") return "structured";
+  return "unrecognized";
+}
+let toolSearchValue, mode = "unknown";
 try {
   const cfg = await state.call("config.get", {});
-  toolSearch = !!(cfg.parsed && cfg.parsed.tools && cfg.parsed.tools.toolSearch);
-  helpers.log("  tools.toolSearch: " + toolSearch + (toolSearch ? "  ← likely the cause; the Recover cell disables it" : ""));
+  toolSearchValue = cfg.parsed?.tools?.toolSearch;
+  mode = toolSearchMode(toolSearchValue);
+  helpers.log("  tools.toolSearch: " + JSON.stringify(toolSearchValue ?? null) + " (" + mode + ")");
 } catch (e) { helpers.log("  config.get failed: " + e.message); }
 
 // 3. A command stuck waiting on an approval looks exactly like a hang.
@@ -2389,7 +2404,7 @@ try {
 
 // The probe uses the same run/session filtering and cancellation as a course turn.
 const PROBE = nextId("quick-health-").slice(0, 21);
-let ok = false, sawTool = false, outcome = "no completed tool result";
+let ok = false, sawTool = false, sawBridge = false, outcome = "no completed tool result";
 const t0 = performance.now();
 const secs = () => ((performance.now() - t0) / 1000).toFixed(1) + "s";
 try {
@@ -2398,6 +2413,7 @@ try {
     {totalMs: PROBE_TIMEOUT_S * 1000});
   const toolEvents = state.courseEvents.filter(event => event.event === "agent" && event.payload?.stream === "tool");
   sawTool = toolEvents.some(event => event.payload.data?.phase === "start");
+  sawBridge = toolEvents.some(event => event.payload.data?.name === "tool_search_code");
   ok = toolEvents.some(event => {
     const data = event.payload.data || {};
     const result = data.result;
@@ -2417,28 +2433,46 @@ const trace = state.courseEvents || [];
 if (ok) {
   helpers.log("✓ HEALTHY in " + secs() + ". The agent called its exec tool and the command returned. Tool calls work.");
 } else {
-  helpers.log("✗ DEGRADED (" + outcome + ")" + (sawTool ? ", the agent fired a tool but no exec result came back" : ", the agent never called a tool") + (pending ? "; " + pending + " exec approval(s) stuck" : "") + (toolSearch ? "; tools.toolSearch is ON" : "") + ".");
-  helpers.log("  → Run the 🛠 Recover cell next" + (toolSearch ? " (it turns off toolSearch, the usual cause)" : "") + ".");
+  // Blame toolSearch only when the code bridge is configured or the trace shows its loop.
+  const bridge = mode === "code bridge" || sawBridge;
+  helpers.log("✗ DEGRADED (" + outcome + ")" + (sawTool ? ", the agent fired a tool but no exec result came back" : ", the agent never called a tool") + (pending ? "; " + pending + " exec approval(s) stuck" : "") + (bridge ? "; the toolSearch code bridge is the likely cause" : "") + ".");
+  helpers.log(bridge ? "  → Run the 🛠 Recover cell next; it turns off the code bridge."
+    : "  → Open 📜 Runtime logs to see where the run stalled. Recover changes only the code bridge.");
 }
 helpers.log.details("probe trace · " + trace.length + " agent frames in " + secs(), trace);
-return { healthy: ok, outcome, pendingApprovals: pending, toolSearch };
+return { healthy: ok, outcome, pendingApprovals: pending, toolSearch: mode === "code bridge", toolSearchMode: mode };
 `,
     },
     {
       id: "gw-fix", icon: "🛠", title: "Recover", x: 1, y: 0,
-      summary: "Disables tools.toolSearch only when the live config has it enabled. Session clearing and restart default off, so running this cell against a healthy launchable is non-destructive.",
+      summary: "Disables tools.toolSearch only when the live config runs the older code bridge (true). Structured Tool Search stays on. Session clearing and restart default off, so running this cell against a healthy launchable is non-destructive.",
       code: GW_CONNECT + `
 helpers.log("Repairing the runtime");
 
-// 1. Disable toolSearch only when the live config enables it.
+// 1. Turn off toolSearch only when the live config runs the older code bridge.
+// tools.toolSearch has taken three shapes across OpenClaw releases:
+//   false, or {enabled:false}         → off
+//   {mode:"tools"}, {mode:"directory"} → structured Tool Search (the NemoClaw default)
+//   true                              → the tool_search_code bridge on earlier releases
+// Only that code bridge can trap a model in a loop.
+function toolSearchMode(value) {
+  if (value === undefined || value === null) return "not set";
+  if (value === false) return "off";
+  if (value === true) return "code bridge";
+  if (typeof value !== "object" || Array.isArray(value)) return "unrecognized";
+  if (value.enabled === false) return "off";
+  if (value.mode === undefined || value.mode === "tools" || value.mode === "directory") return "structured";
+  return "unrecognized";
+}
 const cfg = await state.call("config.get", {});
+const mode = toolSearchMode(cfg.parsed?.tools?.toolSearch);
 let configChanged = false;
-if (cfg.parsed && cfg.parsed.tools && cfg.parsed.tools.toolSearch) {
+if (mode === "code bridge") {
   await state.call("config.patch", { raw: JSON.stringify({ tools: { toolSearch: false } }), baseHash: cfg.hash });
   configChanged = true;
   helpers.log("  ✓ disabled tools.toolSearch (the tool_search_code loop)");
 } else {
-  helpers.log("  ✓ tools.toolSearch already off; no config change needed");
+  helpers.log("  ✓ tools.toolSearch is " + mode + ", not the code bridge; no config change needed");
 }
 
 // 2. Session deletion is independent from toolSearch repair. Opt in only when
@@ -2466,7 +2500,7 @@ if (DO_RESTART) {
 } else if (configChanged) {
   helpers.log("  config patched. To apply it now: set DO_RESTART = true above and re-run this cell (the runtime restarts in about 40s).");
 } else {
-  helpers.log("  no restart needed because the live toolSearch setting was already healthy.");
+  helpers.log("  no restart needed because the live toolSearch setting was not the code bridge.");
 }
 `,
     },

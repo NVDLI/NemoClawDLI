@@ -219,8 +219,11 @@
         <li><strong>Launchable access.</strong> The browser session reaches the host.</li>
         <li><strong>Gateway authority.</strong> The gateway token authorizes JSON-RPC calls.</li>
       </ul>
-      <p>After launchable authentication, <code>GET /api/agent</code> returns the gateway token under
-        <code>agent.dashboardUrl</code>. Leave the token field blank and let the probe fill it in.</p>
+      <p>After launchable authentication, <code>GET /api/agent</code> describes the running agent.
+        Older launchables return the gateway token under <code>agent.dashboardUrl</code>. Current ones
+        return a one-use <code>/api/agent/launch</code> handoff instead, so the probe reads the token
+        through the launchable terminal and pairs this browser as a signed device. Leave the token
+        field blank and let the probe fill it in.</p>
     </div>
 
     <p>That token carries <code>operator.admin</code> scope, the same authority
@@ -238,21 +241,21 @@
     </figure>
 
     <h3>Check before changing runtime settings</h3>
-    <p>Supported NemoClaw launchables normally report <code>tools.toolSearch=false</code>. A custom configuration can still enable it, so the health check reads the live value before Recover changes anything:</p>
+    <p>Current NemoClaw launchables set <code>tools.toolSearch</code> to <code>{"mode":"tools"}</code>, OpenClaw's structured Tool Search, and their Nemotron route still calls <code>exec</code> directly. Older launchables report <code>false</code>, or <code>true</code> when a custom configuration turned on the code bridge. The health check reads the live value before Recover changes anything:</p>
     <ul>
       <li><strong>Symptom:</strong> you ask for a command, nothing comes back,
         the run stalls, and then it times out.</li>
-      <li><strong>Cause:</strong> toolSearch lets the model reach its tools by writing
-        code for a bridge (<code>tool_search_code</code> &middot; &ldquo;run bridge
-        code&rdquo;), and the model loops on that bridge instead of calling
-        <code>exec</code>.
+      <li><strong>Cause:</strong> on earlier OpenClaw releases, <code>toolSearch: true</code> makes
+        the model reach its tools by writing code for a bridge (<code>tool_search_code</code> &middot;
+        &ldquo;run bridge code&rdquo;), and the model loops on that bridge instead of calling
+        <code>exec</code>. Current releases retired that bridge.
       </li>
-      <li><strong>Recovery:</strong> run the health check. If <code>toolSearch</code> is on and the exec probe fails, Recover can turn it off with <code>config.patch</code>. Session clearing and restart remain opt-in.</li>
+      <li><strong>Recovery:</strong> run the health check, which names the live mode: off, structured, or code bridge. If the code bridge is on and the exec probe fails, Recover turns it off with <code>config.patch</code> and leaves structured Tool Search alone. Session clearing and restart remain opt-in.</li>
     </ul>
 
     <figure style="margin:1.4em 0">
       <div id="fig-toolsearch"></div>
-      <figcaption style="text-align:center;font-size:.95rem;color:var(--gfx-sub,#8a8a8a);margin-top:.6em">The healthy path uses exec directly. Recover changes toolSearch only when the live check finds it enabled.</figcaption>
+      <figcaption style="text-align:center;font-size:.95rem;color:var(--gfx-sub,#8a8a8a);margin-top:.6em">The healthy path uses exec directly. Recover changes toolSearch only when the live check finds the older code bridge.</figcaption>
     </figure>
 
     <div id="gw-recover"></div>
@@ -301,11 +304,11 @@
     <div class="references">
       <h3>References</h3>
       <ul>
-        <li><a href="https://platform.openai.com/docs/api-reference/chat" target="_blank" rel="noopener">OpenAI Chat
+        <li><a href="https://developers.openai.com/api/reference/resources/chat" target="_blank" rel="noopener">OpenAI Chat
             Completions API</a>. The wire format the model endpoint speaks, including the <code>finish_reason</code>
           field this page surfaces.</li>
         <li><a href="https://build.nvidia.com/?ncid=ref-dli-146986" target="_blank" rel="noopener">NVIDIA build.nvidia.com</a>. The model API behind the configured proxy. Check its authentication requirements before entering a bearer credential.</li>
-        <li><a href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Anthropic,
+        <li><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Anthropic,
             <em>Claude Code</em> (docs)</a>. The directory-as-session pattern that the next page edits to change what
           OpenClaw is.</li>
         <li><a href="https://arxiv.org/abs/2304.03442" target="_blank" rel="noopener">Park et al., <em>Generative
@@ -398,10 +401,10 @@ helpers.log("rendered below. Edit the config and Run.");
       title: "toolSearch is a conditional failure mode",
       maxWidth: 1040, boxW: 252, boxH: 98, gapX: 92, rowGap: 76,
       nodes: [
-        { id: "on", label: "toolSearch ON", kind: "neutral", x: 0, y: 0, lines: ["custom configuration"] },
+        { id: "on", label: "code bridge ON", kind: "neutral", x: 0, y: 0, lines: ["toolSearch: true on", "earlier releases"] },
         { id: "loop", label: "tool_search_code", kind: "tool", x: 1, y: 0, lines: ["model loops on the", "code bridge"] },
         { id: "stall", label: "no output", kind: "neutral", x: 2, y: 0, lines: ["exec never runs"] },
-        { id: "off", label: "toolSearch OFF", kind: "model", x: 0, y: 1, lines: ["healthy setting"] },
+        { id: "off", label: "no code bridge", kind: "model", x: 0, y: 1, lines: ["off, or structured", "Tool Search"] },
         { id: "exec", label: "exec", kind: "tool", x: 1, y: 1, lines: ["model calls the", "shell directly"] },
         { id: "ok", label: "command output", kind: "env", x: 2, y: 1, lines: ["the shell runs"] },
       ],

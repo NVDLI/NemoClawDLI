@@ -5,6 +5,22 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 ## Unreleased
 
+- Read every `tools.toolSearch` shape in Module 3's Health and Recover cells. Current NemoClaw
+  launchables set it to `{"mode":"tools"}`, OpenClaw's structured Tool Search, so Health reported a
+  healthy launchable as "likely the cause" and Recover would have turned NemoClaw's default off.
+  Both cells now name the mode (off, structured, or the older `true` code bridge), and Recover
+  changes only the code bridge. Older launchables that report `false` or `true` behave as before.
+  Module 3a also explains that current launchables hand out a one-use `/api/agent/launch` link, so
+  the probe reads the gateway token through the launchable terminal.
+
+- Point OpenShell links at `ai-openshell/openshell`, its home since NVIDIA contributed it to the
+  Cloud Native Computing Foundation (CNCF), and name it "OpenShell" in the Module 4a figure. Link
+  the Deep Researcher Agent Blueprint (formerly AI-Q), the `NVIDIA-NeMo` repositories, and the
+  current Anthropic and OpenAI docs. Activity referral IDs are unchanged, so earlier records keep
+  resolving.
+
+- Move filelock to 4.3.3 in the scanner tools' hashed lock. Nothing else in the lock changes.
+
 - Publish the activity runtime with the course on the DLI CDN. Every lesson loads
   `../activity/_activity_runtime.js`, but CDN preparation copied only the course and `shared/`
   folders, so a CDN publication left the runtime out. Each selected language now carries its

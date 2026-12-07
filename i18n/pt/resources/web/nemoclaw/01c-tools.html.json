@@ -7,6 +7,11 @@
     "web/nemoclaw/assets/figures/01c-tools-2.svg"
   ],
   "values": {
+    "link.0512c0bd5815": {
+      "type": "link",
+      "source": "<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\" target=\"_blank\" rel=\"noopener\">Anthropic tool-use reference</a>. The parallel implementation for Claude, useful as a cross-vendor comparison.",
+      "value": "<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\" target=\"_blank\" rel=\"noopener\">Referência de uso de ferramentas da Anthropic</a>. A implementação paralela para Claude, útil como uma comparação entre fornecedores."
+    },
     "link.1be52ce4d6ee": {
       "type": "link",
       "source": "Comprehensive list at <a href=\"04c-going-further.html#refs\">Going Further · References</a>.",
@@ -22,15 +27,15 @@
       "source": "<a href=\"https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices\" target=\"_blank\" rel=\"noopener\">MCP security best practices</a>. Consent, audience-bound credentials, SSRF controls, and local-server execution risks for MCP clients and operators.",
       "value": "<a href=\"https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices\" target=\"_blank\" rel=\"noopener\">Melhores práticas de segurança do MCP</a>. Consentimento, credenciais limitadas por audiência, controles SSRF e riscos de execução de servidor local para clientes e operadores do MCP."
     },
-    "link.37f5c0c84c04": {
-      "type": "link",
-      "source": "<a href=\"https://docs.anthropic.com/en/docs/agents-and-tools/tool-use\" target=\"_blank\" rel=\"noopener\">Anthropic tool-use reference</a>. The parallel implementation for Claude, useful as a cross-vendor comparison.",
-      "value": "<a href=\"https://docs.anthropic.com/en/docs/agents-and-tools/tool-use\" target=\"_blank\" rel=\"noopener\">Referência de uso de ferramentas da Anthropic</a>. A implementação paralela para Claude, útil como uma comparação entre fornecedores."
-    },
     "link.5ec0a65911c3": {
       "type": "link",
       "source": "\n    The cell below fakes a tiny MCP server in pure JavaScript with the\n    same <a href=\"https://www.jsonrpc.org/specification\" target=\"_blank\" rel=\"noopener\">JSON-RPC</a> shape MCP defines (no transport). The agent fetches\n    the tool list, hands the schemas to the model, then dispatches\n    <code>tool_calls</code> back through the server's\n    <code>tools/call</code> handler. The loop still requests a tool, executes it, and appends\n    its result. Tool discovery and dispatch now go through the server interface.\n  ",
       "value": "A célula abaixo simula um pequeno servidor MCP em JavaScript puro com o mesmo formato <a href=\"https://www.jsonrpc.org/specification\" target=\"_blank\" rel=\"noopener\">JSON-RPC</a> definido pelo MCP (sem transporte). O agente obtém a lista de ferramentas, passa os esquemas ao modelo e encaminha <code>tool_calls</code> de volta pelo manipulador <code>tools/call</code> do servidor. O ciclo continua solicitando uma ferramenta, executando-a e acrescentando seu resultado. A descoberta de ferramentas e o encaminhamento das chamadas agora passam pela interface do servidor."
+    },
+    "link.6b0a6a54823c": {
+      "type": "link",
+      "source": "\n    With several tools available, the model uses their names, descriptions, argument schemas,\n    the conversation, and any <code>tool_choice</code> constraint to propose a call.\n    The <a href=\"#tool-contract\"><code>description</code> in each tool definition</a> explains when\n    that tool is useful. Inspect the Tool spec node below for the complete definition, or consult the\n    <a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">function-calling guide</a> for the request format.\n  ",
+      "value": "Quando há várias ferramentas disponíveis, o modelo usa os nomes, descrições, esquemas de argumentos, a conversa e qualquer restrição <code>tool_choice</code> para propor uma chamada. A <a href=\"#tool-contract\"><code>description</code> de cada definição</a> explica quando a ferramenta é útil. Examine o nó Especificação da ferramenta abaixo para ver a definição completa ou consulte o <a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">guia de chamadas de função</a> para conhecer o formato da solicitação."
     },
     "link.7652579600f1": {
       "type": "link",
@@ -42,11 +47,6 @@
       "source": "\n    This artifact runs a <a href=\"https://python.langchain.com/\" target=\"_blank\" rel=\"noopener\">LangChain</a> <code>createReactAgent</code> wired to the two functions whose\n    contracts you just read: <code>calculate</code> for arithmetic and <code>glossary_search</code>\n    against the in-page NVIDIA glossary that runs in the browser without a key. Ask for a number it cannot work\n    out in its head or a term to define, and watch the tool chip light up before the\n    answer streams.\n  ",
       "value": "\n Este artefato executa um agente <a href=\"https://python.langchain.com/\" target=\"_blank\" rel=\"noopener\">LangChain</a> <code>createReactAgent</code> conectado às duas funções cujos\n contratos você acabou de ler: <code>calculate</code> para aritmética e <code>glossary_search</code>\n contra o glossário NVIDIA na página que roda no navegador sem uma chave. Peça um número que ele não possa calcular na cabeça ou um termo para definir, e observe o chip de ferramenta acender antes da\n resposta ser transmitida.\n "
     },
-    "link.ae12483e0fae": {
-      "type": "link",
-      "source": "<a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI function-calling guide</a>. The spec your <code>tools=[…]</code> payload conforms to; the hosted build endpoint proxies this shape through to any provider.",
-      "value": "<a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">Guia de chamada de função da OpenAI</a>. A especificação seguida pela carga <code>tools=[…]</code>; o endpoint hospedado de build encaminha esse formato para qualquer provedor."
-    },
     "link.af148cf03e7c": {
       "type": "link",
       "source": "Use your displayed tool calls and results as evidence. For the delegation and MCP questions,\n    first open the optional sections <a href=\"#agents-as-tools\">Agents as tools</a> and\n    <a href=\"#mcp-context\">MCP</a>; you can return to those extensions after the basic tool loop.",
@@ -57,10 +57,10 @@
       "source": "<a href=\"https://arxiv.org/abs/2302.04761\" target=\"_blank\" rel=\"noopener\">Schick et al., <em>Toolformer: Language Models Can Teach Themselves to Use Tools</em> (2023)</a>. The paper that established self-supervised tool use; what every subsequent function-calling spec is variations on.",
       "value": "<a href=\"https://arxiv.org/abs/2302.04761\" target=\"_blank\" rel=\"noopener\">Schick et al., <em>Toolformer: Language Models Can Teach Themselves to Use Tools</em> (2023)</a>. O artigo que estabeleceu o uso de ferramentas de auto-supervisão; o que todas as especificações subsequentes de chamada de função são variações."
     },
-    "link.e54bdb84f0a3": {
+    "link.e3c95aee01da": {
       "type": "link",
-      "source": "\n    With several tools available, the model uses their names, descriptions, argument schemas,\n    the conversation, and any <code>tool_choice</code> constraint to propose a call.\n    The <a href=\"#tool-contract\"><code>description</code> in each tool definition</a> explains when\n    that tool is useful. Inspect the Tool spec node below for the complete definition, or consult the\n    <a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">function-calling guide</a> for the request format.\n  ",
-      "value": "Quando há várias ferramentas disponíveis, o modelo usa os nomes, descrições, esquemas de argumentos, a conversa e qualquer restrição <code>tool_choice</code> para propor uma chamada. A <a href=\"#tool-contract\"><code>description</code> de cada definição</a> explica quando a ferramenta é útil. Examine o nó Especificação da ferramenta abaixo para ver a definição completa ou consulte o <a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">guia de chamadas de função</a> para conhecer o formato da solicitação."
+      "source": "<a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI function-calling guide</a>. The spec your <code>tools=[…]</code> payload conforms to; the hosted build endpoint proxies this shape through to any provider.",
+      "value": "<a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">Guia de chamada de função da OpenAI</a>. A especificação seguida pela carga <code>tools=[…]</code>; o endpoint hospedado de build encaminha esse formato para qualquer provedor."
     },
     "link.ef623421ba77": {
       "type": "link",
