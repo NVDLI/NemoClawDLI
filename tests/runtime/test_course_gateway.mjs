@@ -14,7 +14,7 @@ const {discoverCourses} = createRequire(import.meta.url)('./course_exercise_fixt
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const course = discoverCourses(root).roots[0];
 await import(pathToFileURL(path.join(course,'scripts/_shared.js')));
-const {GW_CONNECT, courseTurn, openclawMessageText, filterOpenClawRuntimeValue} =
+const {GW_CONNECT, courseTurn, openclawMessageText, openclawResultText, filterOpenClawRuntimeValue} =
   await import(pathToFileURL(path.join(course,'scripts/_openclaw.js')));
 
 const frame = (state, runId, sessionKey, text, event = 'chat', extra = {}) => state._chatCb?.({
@@ -392,4 +392,81 @@ test('gateway consumers cannot bypass the shared owner or use stale invocation h
     assert(gatewayConsumerFindings({'nested/renamed.js':changed}, []).some(item => item.includes('gateway-owner')));
   }
   assert.deepEqual(gatewayConsumerFindings({'notes.html':'<p>Call <code>chat.send</code> through the shared helper.</p>'}, []), []);
+});
+
+// Health and Recover run against launchables from several OpenClaw releases, so each must read
+// every tools.toolSearch shape the gateway has shipped. Only the external gateway is replaced.
+const openclawSource = fs.readFileSync(path.join(course, 'scripts/_openclaw.js'), 'utf8');
+function recoverCellBody(id) {
+  const match = openclawSource.match(new RegExp('id: "' + id + '"[\\s\\S]*?code: GW_CONNECT \\+ `([\\s\\S]*?)`'));
+  assert(match, id + ' cell not found');
+  const quote = value => value.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+  return Function('return `' + quote(match[1]) + '`')();
+}
+async function runRecoverCell(id, tools, events = []) {
+  const calls = [], logs = [];
+  const state = {courseEvents:[], call:async (method, params) => {
+    calls.push({method, params});
+    if (method === 'config.get') return {parsed:{tools}, hash:'fixture-hash'};
+    if (method === 'environments.list') return {environments:[]};
+    if (method === 'exec.approval.list') return [];
+    return {};
+  }};
+  const log = (...args) => logs.push(args.join(' ')); log.details = () => {};
+  const helpers = {log, openclawResultText, courseTurn:async target => { target.courseEvents = events; }};
+  const value = await vm.runInNewContext('(async () => {' + recoverCellBody(id) + '\n})()',
+    {state, helpers, performance, nextId:prefix => prefix + 'fixture'});
+  return {value, logs, patches:calls.filter(call => call.method === 'config.patch')};
+}
+const toolEvent = data => ({event:'agent', payload:{stream:'tool', data}});
+const healthyTrace = [toolEvent({phase:'start', name:'exec'}),
+  toolEvent({phase:'result', isError:false, result:{exitCode:0, content:[{text:'HEALTHCHECK_OK'}]}})];
+const bridgeTrace = [toolEvent({phase:'start', name:'tool_search_code'})];
+const structured = {mode:'tools', searchDefaultLimit:8, maxSearchLimit:20};
+
+test('Recover turns off only the older toolSearch code bridge', async () => {
+  const shapes = [
+    [{toolSearch:true}, 'code bridge', 1],
+    [{toolSearch:false}, 'off', 0],
+    [{toolSearch:structured}, 'structured', 0],
+    [{toolSearch:{mode:'directory'}}, 'structured', 0],
+    [{toolSearch:{enabled:true}}, 'structured', 0],
+    [{toolSearch:{...structured, enabled:false}}, 'off', 0],
+    [{}, 'not set', 0],
+    [{toolSearch:'tools'}, 'unrecognized', 0],
+    [{toolSearch:{mode:'retired'}}, 'unrecognized', 0],
+  ];
+  for (const [tools, mode, patched] of shapes) {
+    const {logs, patches} = await runRecoverCell('gw-fix', tools);
+    assert.equal(patches.length, patched, JSON.stringify(tools));
+    if (patched) {
+      assert.deepEqual(JSON.parse(patches[0].params.raw), {tools:{toolSearch:false}});
+      assert.equal(patches[0].params.baseHash, 'fixture-hash');
+    } else {
+      assert(logs.some(line => line.includes('tools.toolSearch is ' + mode + ', not the code bridge')), logs.join('\n'));
+    }
+  }
+});
+
+test('Health names the toolSearch mode and blames only the code bridge', async () => {
+  const healthy = await runRecoverCell('gw-health', {toolSearch:structured}, healthyTrace);
+  assert.equal(healthy.value.healthy, true);
+  assert.equal(healthy.value.toolSearchMode, 'structured');
+  assert(healthy.logs.some(line => line.includes('(structured)')));
+
+  const stalled = await runRecoverCell('gw-health', {toolSearch:structured});
+  assert.equal(stalled.value.healthy, false);
+  assert.equal(stalled.value.toolSearch, false);
+  assert(!stalled.logs.some(line => line.includes('likely cause')), stalled.logs.join('\n'));
+  assert(stalled.logs.some(line => line.includes('Runtime logs')));
+
+  const legacy = await runRecoverCell('gw-health', {toolSearch:true});
+  assert.equal(legacy.value.toolSearch, true);
+  assert.equal(legacy.value.toolSearchMode, 'code bridge');
+  assert(legacy.logs.some(line => line.includes('code bridge is the likely cause')));
+
+  // A bridge loop in the trace is evidence even when the config value is unfamiliar.
+  const traced = await runRecoverCell('gw-health', {toolSearch:{mode:'retired'}}, bridgeTrace);
+  assert(traced.logs.some(line => line.includes('code bridge is the likely cause')));
+  for (const run of [healthy, stalled, legacy, traced]) assert.equal(run.patches.length, 0);
 });

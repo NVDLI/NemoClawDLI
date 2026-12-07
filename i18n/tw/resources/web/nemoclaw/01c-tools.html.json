@@ -7,6 +7,11 @@
     "web/nemoclaw/assets/figures/01c-tools-2.svg"
   ],
   "values": {
+    "link.0512c0bd5815": {
+      "type": "link",
+      "source": "<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\" target=\"_blank\" rel=\"noopener\">Anthropic tool-use reference</a>. The parallel implementation for Claude, useful as a cross-vendor comparison.",
+      "value": "<a href=\"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\" target=\"_blank\" rel=\"noopener\">Anthropic 工具使用參考</a>。這是 Claude 的對應實現，適合用於跨供應商比較。"
+    },
     "link.1be52ce4d6ee": {
       "type": "link",
       "source": "Comprehensive list at <a href=\"04c-going-further.html#refs\">Going Further · References</a>.",
@@ -22,15 +27,15 @@
       "source": "<a href=\"https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices\" target=\"_blank\" rel=\"noopener\">MCP security best practices</a>. Consent, audience-bound credentials, SSRF controls, and local-server execution risks for MCP clients and operators.",
       "value": "<a href=\"https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices\" target=\"_blank\" rel=\"noopener\">MCP 安全最佳實踐</a>。MCP 用戶端和運維人員需要關注的使用者同意、限定受眾的憑證、SSRF 控制措施和本機伺服器執行風險。"
     },
-    "link.37f5c0c84c04": {
-      "type": "link",
-      "source": "<a href=\"https://docs.anthropic.com/en/docs/agents-and-tools/tool-use\" target=\"_blank\" rel=\"noopener\">Anthropic tool-use reference</a>. The parallel implementation for Claude, useful as a cross-vendor comparison.",
-      "value": "<a href=\"https://docs.anthropic.com/en/docs/agents-and-tools/tool-use\" target=\"_blank\" rel=\"noopener\">Anthropic 工具使用參考</a>。這是 Claude 的對應實現，適合用於跨供應商比較。"
-    },
     "link.5ec0a65911c3": {
       "type": "link",
       "source": "\n    The cell below fakes a tiny MCP server in pure JavaScript with the\n    same <a href=\"https://www.jsonrpc.org/specification\" target=\"_blank\" rel=\"noopener\">JSON-RPC</a> shape MCP defines (no transport). The agent fetches\n    the tool list, hands the schemas to the model, then dispatches\n    <code>tool_calls</code> back through the server's\n    <code>tools/call</code> handler. The loop still requests a tool, executes it, and appends\n    its result. Tool discovery and dispatch now go through the server interface.\n  ",
       "value": "下方的程式碼區塊以純 JavaScript 模擬小型 MCP 伺服器，採用 MCP 定義的 <a href=\"https://www.jsonrpc.org/specification\" target=\"_blank\" rel=\"noopener\">JSON-RPC</a> 格式，但不包含傳輸層。代理程式取得工具列表，將模式交給模型，再把 <code>tool_calls</code> 分派回伺服器的 <code>tools/call</code> 處理函式。迴圈仍會請求工具、執行工具，再附加結果；工具發現與分派則改由伺服器介面處理。"
+    },
+    "link.6b0a6a54823c": {
+      "type": "link",
+      "source": "\n    With several tools available, the model uses their names, descriptions, argument schemas,\n    the conversation, and any <code>tool_choice</code> constraint to propose a call.\n    The <a href=\"#tool-contract\"><code>description</code> in each tool definition</a> explains when\n    that tool is useful. Inspect the Tool spec node below for the complete definition, or consult the\n    <a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">function-calling guide</a> for the request format.\n  ",
+      "value": "有多個工具可用時，模型會結合名稱、描述、引數模式、對話及任何 <code>tool_choice</code> 限制來提出呼叫。<a href=\"#tool-contract\">每個工具定義中的 <code>description</code></a> 說明工具適用的情境。查看下方的工具規範節點可了解完整定義，或參閱<a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">函式呼叫指南</a>了解請求格式。"
     },
     "link.7652579600f1": {
       "type": "link",
@@ -42,11 +47,6 @@
       "source": "\n    This artifact runs a <a href=\"https://python.langchain.com/\" target=\"_blank\" rel=\"noopener\">LangChain</a> <code>createReactAgent</code> wired to the two functions whose\n    contracts you just read: <code>calculate</code> for arithmetic and <code>glossary_search</code>\n    against the in-page NVIDIA glossary that runs in the browser without a key. Ask for a number it cannot work\n    out in its head or a term to define, and watch the tool chip light up before the\n    answer streams.\n  ",
       "value": "\n    此互動範例執行一個 <a href=\"https://python.langchain.com/\" target=\"_blank\" rel=\"noopener\">LangChain</a> <code>createReactAgent</code>，接入您剛剛閱讀過契約的兩個函式：用於算術運算的 <code>calculate</code>，以及查詢頁面內 NVIDIA 術語表的 <code>glossary_search</code>。術語表查詢在瀏覽器中執行，不需要金鑰。請讓代理程式計算一個無法心算的數值，或解釋一個術語；觀察工具標籤如何先亮起，隨後答案才開始以串流方式顯示。\n  "
     },
-    "link.ae12483e0fae": {
-      "type": "link",
-      "source": "<a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI function-calling guide</a>. The spec your <code>tools=[…]</code> payload conforms to; the hosted build endpoint proxies this shape through to any provider.",
-      "value": "<a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI 函式呼叫指南</a>。 <code>tools=[…]</code> 載荷遵循此規範；託管版本的 API 端點會將這種格式代理到任意提供商。"
-    },
     "link.af148cf03e7c": {
       "type": "link",
       "source": "Use your displayed tool calls and results as evidence. For the delegation and MCP questions,\n    first open the optional sections <a href=\"#agents-as-tools\">Agents as tools</a> and\n    <a href=\"#mcp-context\">MCP</a>; you can return to those extensions after the basic tool loop.",
@@ -57,10 +57,10 @@
       "source": "<a href=\"https://arxiv.org/abs/2302.04761\" target=\"_blank\" rel=\"noopener\">Schick et al., <em>Toolformer: Language Models Can Teach Themselves to Use Tools</em> (2023)</a>. The paper that established self-supervised tool use; what every subsequent function-calling spec is variations on.",
       "value": "<a href=\"https://arxiv.org/abs/2302.04761\" target=\"_blank\" rel=\"noopener\">Schick et al., <em>Toolformer: Language Models Can Teach Themselves to Use Tools</em> (2023)</a>。這篇論文奠定了自監督工具使用的基礎；此後所有函式呼叫規範都可視為它的變體。"
     },
-    "link.e54bdb84f0a3": {
+    "link.e3c95aee01da": {
       "type": "link",
-      "source": "\n    With several tools available, the model uses their names, descriptions, argument schemas,\n    the conversation, and any <code>tool_choice</code> constraint to propose a call.\n    The <a href=\"#tool-contract\"><code>description</code> in each tool definition</a> explains when\n    that tool is useful. Inspect the Tool spec node below for the complete definition, or consult the\n    <a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">function-calling guide</a> for the request format.\n  ",
-      "value": "有多個工具可用時，模型會結合名稱、描述、引數模式、對話及任何 <code>tool_choice</code> 限制來提出呼叫。<a href=\"#tool-contract\">每個工具定義中的 <code>description</code></a> 說明工具適用的情境。查看下方的工具規範節點可了解完整定義，或參閱<a href=\"https://platform.openai.com/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">函式呼叫指南</a>了解請求格式。"
+      "source": "<a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI function-calling guide</a>. The spec your <code>tools=[…]</code> payload conforms to; the hosted build endpoint proxies this shape through to any provider.",
+      "value": "<a href=\"https://developers.openai.com/api/docs/guides/function-calling\" target=\"_blank\" rel=\"noopener\">OpenAI 函式呼叫指南</a>。 <code>tools=[…]</code> 載荷遵循此規範；託管版本的 API 端點會將這種格式代理到任意提供商。"
     },
     "link.ef623421ba77": {
       "type": "link",

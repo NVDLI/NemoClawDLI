@@ -22,7 +22,7 @@ export const ACTIVITY_REFERRALS = Object.freeze({
   'https://build.nvidia.com/spark/nemoclaw-applications?ncid=ref-dli-146986': 'build:nemoclaw-applications',
   'https://build.nvidia.com/nvidia/nemoclaw-for-openclaw/nemoclawcard?ncid=ref-dli-146986': 'build:nemoclaw-card',
   'https://build.nvidia.com/blueprints?ncid=ref-dli-146986': 'build:ai-blueprints',
-  'https://build.nvidia.com/nvidia/aiq?ncid=ref-dli-146986': 'build:aiq-blueprint',
+  'https://build.nvidia.com/nvidia/deep-researcher-agent?ncid=ref-dli-146986': 'build:aiq-blueprint',
   'https://developer.nvidia.com/topics/ai/agentic-ai-learning-path/how-to-build-an-ai-agent': 'developer:agentic-learning-path:build-agent',
   'https://developer.nvidia.com/topics/ai/agentic-ai-learning-path/how-to-build-agentic-ai-rag': 'developer:agentic-learning-path:agentic-rag',
   'https://developer.nvidia.com/topics/ai/agentic-ai-learning-path/how-to-evaluate-ai-agents': 'developer:agentic-learning-path:evaluate-agents',
@@ -35,9 +35,9 @@ export const ACTIVITY_REFERRALS = Object.freeze({
   'https://docs.nvidia.com/nim/': 'nvidia:nim',
   'https://developer.nvidia.com/nemo-retriever': 'nvidia:nemo-retriever',
   'https://github.com/NVIDIA/NemoClaw': 'nvidia:github:nemoclaw',
-  'https://github.com/NVIDIA/OpenShell': 'nvidia:github:openshell',
-  'https://github.com/NVIDIA/NeMo-Guardrails': 'nvidia:github:nemo-guardrails',
-  'https://github.com/NVIDIA/NeMo-Curator': 'nvidia:github:nemo-curator',
+  'https://github.com/ai-openshell/openshell': 'nvidia:github:openshell',
+  'https://github.com/NVIDIA-NeMo/Guardrails': 'nvidia:github:nemo-guardrails',
+  'https://github.com/NVIDIA-NeMo/Curator': 'nvidia:github:nemo-curator',
 });
 
 function createSessionStorageAdapter(target, artifactVersion, artifactDigest) {

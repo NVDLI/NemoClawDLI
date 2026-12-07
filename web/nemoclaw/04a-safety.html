@@ -117,7 +117,7 @@
     <strong>Keep the three product roles separate as you trace enforcement.</strong>
     <ul>
       <li><a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">OpenClaw</a> is the agent framework. It decides which tool to use and what action to attempt.</li>
-      <li><a href="https://github.com/NVIDIA/openshell" target="_blank" rel="noopener">OpenShell</a> is the security runtime. It limits the files, network destinations, and operating-system operations available to that action.</li>
+      <li><a href="https://github.com/ai-openshell/openshell" target="_blank" rel="noopener">OpenShell</a> is the security runtime, an open source project that NVIDIA contributed to the Cloud Native Computing Foundation (CNCF). It limits the files, network destinations, and operating-system operations available to that action.</li>
       <li><a href="https://www.nvidia.com/en-us/ai/nemoclaw/" target="_blank" rel="noopener">NemoClaw</a> is the reference stack that packages OpenClaw and OpenShell with lifecycle commands, policy presets, inference guidance, and deployment defaults.</li>
     </ul>
     <p>OpenShell is agent-agnostic. The same boundary can enclose OpenClaw,
@@ -588,7 +588,7 @@ helpers.log("Trajectory controls mounted below.");
       <li>Saltzer and Schroeder, <a href="https://www.cs.virginia.edu/~evans/cs551/saltzer/" target="_blank" rel="noopener"><em>The Protection of Information in Computer Systems</em></a> (1975). Where least privilege was first named; the principle behind deny-by-default containment.</li>
       <li><a href="https://docs.kernel.org/userspace-api/seccomp_filter.html" target="_blank" rel="noopener">seccomp filter</a> and <a href="https://docs.kernel.org/userspace-api/landlock.html" target="_blank" rel="noopener">Landlock</a>. The kernel syscall-allowlist and filesystem-capability primitives <code>openshell</code> uses for mechanisms 2 and 3.</li>
       <li><a href="https://www.openpolicyagent.org/docs/latest/" target="_blank" rel="noopener">Open Policy Agent</a>. The policy-as-data engine behind the OPA-evaluated CONNECT proxy that gates every outbound connection.</li>
-      <li><a href="https://github.com/NVIDIA/NeMo-Guardrails" target="_blank" rel="noopener">NeMo Guardrails</a>. The application-layer complement to kernel containment, catching policy violations the kernel cannot see.</li>
+      <li><a href="https://github.com/NVIDIA-NeMo/Guardrails" target="_blank" rel="noopener">NeMo Guardrails</a>. The application-layer complement to kernel containment, catching policy violations the kernel cannot see.</li>
       <li><a href="https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications</a>. A current taxonomy for goal hijack, tool misuse, identity abuse, supply-chain compromise, unexpected code execution, and memory poisoning.</li>
     </ul>
     <p class="references-note">Comprehensive list at <a href="04c-going-further.html#refs">Going Further · References</a>.</p>
