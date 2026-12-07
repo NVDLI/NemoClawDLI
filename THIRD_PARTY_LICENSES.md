@@ -196,8 +196,8 @@ Sources of truth are the exact lock files named in the Scope column. The same pa
 | material-tooling, security-tooling | certifi | 2026.10.18 | MPL-2.0 | [PyPI](https://pypi.org/pypi/certifi/2026.10.18/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | chardet | 5.2.0 | LGPL-2.0-or-later | [PyPI](https://pypi.org/pypi/chardet/5.2.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | material-tooling, security-tooling | charset-normalizer | 3.4.9 | MIT | [PyPI](https://pypi.org/pypi/charset-normalizer/3.4.9/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| security-tooling | cyclonedx-bom | 8.0.1 | Apache-2.0 | [PyPI](https://pypi.org/pypi/cyclonedx-bom/8.0.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| security-tooling | cyclonedx-python-lib | 11.11.0 | Apache-2.0 | [PyPI](https://pypi.org/pypi/cyclonedx-python-lib/11.11.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
+| security-tooling | cyclonedx-bom | 9.0.2 | Apache-2.0 | [PyPI](https://pypi.org/pypi/cyclonedx-bom/9.0.2/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
+| security-tooling | cyclonedx-python-lib | 11.14.0 | Apache-2.0 | [PyPI](https://pypi.org/pypi/cyclonedx-python-lib/11.14.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | defusedxml | 0.7.1 | PSF-2.0 | [PyPI](https://pypi.org/pypi/defusedxml/0.7.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | filelock | 4.2.1 | MIT | [PyPI](https://pypi.org/pypi/filelock/4.2.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | fqdn | 1.5.1 | MPL-2.0 | [PyPI](https://pypi.org/pypi/fqdn/1.5.1/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
@@ -244,7 +244,7 @@ Sources of truth are the exact lock files named in the Scope column. The same pa
 | material-tooling, security-tooling | urllib3 | 2.8.0 | MIT | [PyPI](https://pypi.org/pypi/urllib3/2.8.0/json); [`scripts/materials/requirements.lock`](scripts/materials/requirements.lock); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | webcolors | 25.10.0 | BSD-3-Clause | [PyPI](https://pypi.org/pypi/webcolors/25.10.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
 | security-tooling | wheel | 0.48.0 | MIT | [PyPI](https://pypi.org/pypi/wheel/0.48.0/json); [`scripts/security/requirements-sca.lock`](scripts/security/requirements-sca.lock) |
-| browser-validation | playwright-core | 1.65.1 | Apache-2.0 | [npm](https://www.npmjs.com/package/playwright-core/v/1.65.1); [`scripts/runtime/pnpm-lock.yaml`](scripts/runtime/pnpm-lock.yaml) |
+| browser-validation | playwright-core | 1.65.2 | Apache-2.0 | [npm](https://www.npmjs.com/package/playwright-core/v/1.65.2); [`scripts/runtime/pnpm-lock.yaml`](scripts/runtime/pnpm-lock.yaml) |
 
 ### Less common license families and their scope
 
