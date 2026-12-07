@@ -34,6 +34,9 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
   cyclonedx-bom 9.0.2 with cyclonedx-python-lib 11.14.0, which 9.0 requires to be 11.12 or later; and
   the setup-node Action to 7.2.0. Thanks to Dependabot for the proposals in #228, #237, and #238.
 
+- Move the scanner tools to filelock 4.3.3. The hashed scanner lock is regenerated with uv 0.9.5
+  for Python 3.11, and nothing else in it changes.
+
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones
   it earned meanwhile never reached central Activity. A lab write rejected with 403 now takes the
