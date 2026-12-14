@@ -5,6 +5,14 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 ## Unreleased
 
+- Say what a missing API key stops (#247). Module 2b said its example questions "work before you
+  add a key", but only their ranking does: the answer calls the chat model, which on a public page
+  needs the learner's key. The paragraph now says that ranking the examples makes no embedding call
+  and that writing the answer still calls the chat model, in all five languages. A model call on the
+  NVIDIA route with no saved key now stops before sending and says to add a key in the API key
+  panel. Before, it went out as `Bearer null`, and the 401 that came back read as a rejected key. A
+  learner-selected endpoint still runs without a key and no longer receives an empty bearer.
+
 - Read every `tools.toolSearch` shape in Module 3's Health and Recover cells. Current NemoClaw
   launchables set it to `{"mode":"tools"}`, OpenClaw's structured Tool Search, so Health reported a
   healthy launchable as "likely the cause" and Recover would have turned NemoClaw's default off.

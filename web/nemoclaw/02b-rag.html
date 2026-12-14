@@ -583,8 +583,8 @@ helpers.log("Compare which families each answer supports. The summary route saw 
   <p>
     The corpus ships with the page as a prebuilt index, so only your question is embedded live.
     The diagram above shows the same split between indexing and serving. The example questions
-    have prebuilt vectors too, so they work before you add a key. Editing a passage re-embeds
-    only that passage.
+    have prebuilt vectors too, so ranking them makes no embedding call. Writing the answer still
+    calls the chat model. Editing a passage re-embeds only that passage.
   </p>
   <div id="rag-cell"></div>
   <div id="rag-artifact"></div>
