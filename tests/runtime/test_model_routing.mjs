@@ -42,6 +42,7 @@ function modelTransportFixture(t) {
   const previous = new Map(names.map(name => [name,Object.getOwnPropertyDescriptor(globalThis,name)]));
   globalThis.localStorage = memoryStorage();
   globalThis.sessionStorage = memoryStorage();
+  globalThis.sessionStorage.setItem('nvapi','nvapi-fixture');   // a learner who saved a key; model calls need one
   globalThis.location = new URL('https://nvdli.github.io/NemoClawDLI/nemoclaw/');
   setModelApiBaseUrl('https://integrate.api.nvidia.com/v1');
   setIframeProxyMode(false);
@@ -942,3 +943,52 @@ for (const operation of ['chat', 'chatStream']) {
     }
   });
 }
+
+test('a model call with no saved key sends nothing and says the key is missing', async t => {
+  // A public page with no key used to send "Bearer null"; the 401 that came back read as a rejected key.
+  modelTransportFixture(t);
+  sessionStorage.removeItem('nvapi');
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response('{}',{status:401}); };
+  const messages = [{role:'user',content:'fixture'}];
+  const missing = error => error.message === sharedRuntime.MISSING_MODEL_KEY_MESSAGE;
+  await assert.rejects(sharedRuntime.chat({messages}),missing);
+  await assert.rejects(sharedRuntime.chatStream({messages},() => {}),missing);
+  assert.equal(calls,0);
+});
+
+test('a saved key is sent, and a key the endpoint refuses still reads as refused', async t => {
+  modelTransportFixture(t);
+  sessionStorage.setItem('nvapi','nvapi-fixture');
+  let authorization;
+  globalThis.fetch = async (_url,init) => {
+    authorization = new Headers(init.headers).get('authorization');
+    return new Response('{"error":"refused"}',{status:401});
+  };
+  await assert.rejects(sharedRuntime.chat({messages:[{role:'user',content:'fixture'}]}),/credential was rejected/);
+  assert.equal(authorization,'Bearer nvapi-fixture');
+});
+
+test('only the NVIDIA route requires a key; a hosted or learner-selected route never fails for lack of one', () => {
+  const previous = new Map(['sessionStorage','location'].map(name => [name,Object.getOwnPropertyDescriptor(globalThis,name)]));
+  globalThis.sessionStorage = memoryStorage();
+  globalThis.location = new URL('https://nvdli.github.io/NemoClawDLI/nemoclaw/');
+  try {
+    const hosted = sharedRuntime._apiHeaders({url:'https://course.test/api/llm/v1',needsKey:false});
+    assert.equal(hosted.Authorization,undefined);
+    // A learner-selected endpoint (a local server, for one) may need no key: no empty bearer is sent.
+    const custom = sharedRuntime._apiHeaders({url:'https://models.example.test/v1',needsKey:true});
+    assert.equal(custom.Authorization,undefined);
+    assert.throws(() => sharedRuntime._apiHeaders({url:'https://nvidia-api-cors-proxy.experiments.courses.nvidia.com/v1',needsKey:true}),
+      error => error.message === sharedRuntime.MISSING_MODEL_KEY_MESSAGE);
+    const explicit = sharedRuntime._apiHeaders({url:'https://integrate.api.nvidia.com/v1',needsKey:true},'nvapi-explicit');
+    assert.equal(explicit.Authorization,'Bearer nvapi-explicit');
+    assert.throws(() => sharedRuntime._apiHeaders({url:'https://integrate.api.nvidia.com/v1',needsKey:true}),
+      error => error.message === sharedRuntime.MISSING_MODEL_KEY_MESSAGE);
+  } finally {
+    for (const [name,descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis,name,descriptor);
+      else delete globalThis[name];
+    }
+  }
+});

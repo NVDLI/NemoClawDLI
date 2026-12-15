@@ -771,10 +771,21 @@ function modelHttpFailure(resp) {
 
 // Headers shared by model requests. NVIDIA routes receive course attribution; a learner-selected
 // compatible endpoint receives only standard content and authorization headers.
+// The NVIDIA route (direct or through the browser relay, which forwards the learner's key and supplies
+// none) sends no request without a key: it would answer 401, and the learner would read that a
+// credential was rejected when none was entered. A learner-selected endpoint may need no key, so it
+// is called without an Authorization header rather than with an empty bearer.
+export const MISSING_MODEL_KEY_MESSAGE =
+  "No API key is saved in this tab, and this step calls the model. Add your key in the API key " +
+  "panel, then run the step again.";
 export function _apiHeaders(cfg, keyOverride = null) {
   const h = { "Content-Type": "application/json" };
   if (billingAttributionEnabled(cfg.url)) h["X-BILLING-INVOKE-ORIGIN"] = BILLING_INVOKE_ORIGIN;
-  if (cfg.needsKey) h["Authorization"] = `Bearer ${keyOverride || getKey()}`;
+  if (cfg.needsKey) {
+    const key = keyOverride || getKey();
+    if (key) h["Authorization"] = `Bearer ${key}`;
+    else if (isDefaultModelApiBaseUrl(cfg.url)) throw new Error(MISSING_MODEL_KEY_MESSAGE);
+  }
   return h;
 }
 
