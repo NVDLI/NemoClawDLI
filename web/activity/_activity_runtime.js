@@ -10,6 +10,7 @@ import {
 } from './_activity.js';
 import { localizeCourseUiText } from '../nemoclaw/scripts/_locale.js';
 import { bindActivityMilestones } from './activity-sdk.js';
+import { createBadgeRecord } from './_badge_record.js';
 
 const EVIDENCE_KEY_PREFIX = 'dli_activity:nemoclaw:evidence:v1';
 const CHECKPOINT_CONTRACT_VERSION = '1';
@@ -131,7 +132,7 @@ export function bindNemoClawProgressConsent({ windowTarget, activity, syncLocal 
   };
 }
 
-function mountActivityInterface({ windowTarget, documentTarget, activity, evidence, consent }) {
+function mountActivityInterface({ windowTarget, documentTarget, activity, evidence, consent, badge }) {
   const topbar = documentTarget.querySelector?.('.topbar');
   if (!topbar || typeof documentTarget.createElement !== 'function') return null;
   const text = value => localizeCourseUiText(value);
@@ -145,6 +146,7 @@ function mountActivityInterface({ windowTarget, documentTarget, activity, eviden
       <header><strong>${text('Progress')}</strong><button type="button" data-activity-close aria-label="${text('Close progress panel')}">×</button></header>
       <p data-activity-status role="status" aria-live="polite" hidden></p>
       <button type="button" data-activity-retry hidden>${text('Reconnect')}</button>
+      <a class="activity-badge-link" data-activity-badge href="04c-going-further.html#course-badge" hidden>${text('Get your course badge')}</a>
       <div class="activity-progress-stage" data-tracking="off">
       <div data-activity-milestones inert aria-hidden="true">
       <p class="milestone-summary" data-milestone-summary role="status" aria-live="polite"></p>
@@ -168,6 +170,7 @@ function mountActivityInterface({ windowTarget, documentTarget, activity, eviden
   const summary = root.querySelector('[data-milestone-summary]');
   const status = root.querySelector('[data-activity-status]');
   const retry = root.querySelector('[data-activity-retry]');
+  const badgeLink = root.querySelector('[data-activity-badge]');
   const milestones = root.querySelector('[data-activity-milestones]');
   const enable = root.querySelector('[data-activity-enable]');
   const stage = root.querySelector('.activity-progress-stage');
@@ -181,6 +184,7 @@ function mountActivityInterface({ windowTarget, documentTarget, activity, eviden
   root.querySelector('[data-activity-close]').addEventListener('click', () => {
     setPanel(false); toggle.focus();
   });
+  badgeLink.addEventListener('click', () => setPanel(false));
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') { setPanel(false); toggle.focus(); }
   });
@@ -226,12 +230,17 @@ function mountActivityInterface({ windowTarget, documentTarget, activity, eviden
   const render = state => {
     const saved = state.enabled && Boolean(state.milestonesCheckedAt);
     let count = 0;
+    const completions = [];
     rows.forEach(({ id, milestone, row, icon, stateLabel, callout }) => {
       const confirmed = saved && state.milestones?.some(marker => marker.milestoneId === id && marker.completedAt !== null);
       const local = evidence.has(`milestone:${id}`);
       const reached = confirmed;
       if (reached) count++;
       const caption = confirmed ? 'Saved' : local ? 'Waiting to save' : 'Not yet reached';
+      if (confirmed || local) {
+        const marker = confirmed && state.milestones.find(item => item.milestoneId === id);
+        completions.push({ id, completedAt: marker?.completedAt });
+      }
       row.dataset.completed = String(reached);
       row.setAttribute('aria-label', `${text(milestone.label)}: ${text(caption)}`);
       icon.textContent = reached ? '✓' : '○';
@@ -243,6 +252,9 @@ function mountActivityInterface({ windowTarget, documentTarget, activity, eviden
           ? `✓ ${text(caption)}` : text('Course milestone');
       }
     });
+    // Local evidence counts toward the badge without consent, because the record is never sent.
+    badge.recordMilestones(completions);
+    badgeLink.hidden = !badge.snapshot().earnedOn;
     root.dataset.state = state.phase;
     const optedIn = consent.allowsProgress();
     label.textContent = optedIn ? `${text('Progress')} ${count}/${rows.length}` : text('Progress');
@@ -326,6 +338,8 @@ export function installNemoClawActivityTracking({
   windowTarget.__nemoclawActivity = activity;
   const evidence = evidenceStorage(storageTarget, CHECKPOINT_CONTRACT_VERSION);
   const page = pageName();
+  const badge = createBadgeRecord({ milestoneIds: MILESTONE_ORDER, windowTarget });
+  windowTarget.__nemoclawCourseBadge = badge;
 
   let activityInterface;
   // Stored exercise flags are hints; only new success events are eligible to send.
@@ -363,7 +377,7 @@ export function installNemoClawActivityTracking({
   };
   const consent = bindNemoClawProgressConsent({ windowTarget, activity, syncLocal });
   activityInterface = mountActivityInterface({
-    windowTarget, documentTarget, activity, evidence, consent,
+    windowTarget, documentTarget, activity, evidence, consent, badge,
   });
   instrumentation = bindActivityMilestones({
     config: ACTIVITY_CONFIG, eventTarget: windowTarget, documentTarget, page,

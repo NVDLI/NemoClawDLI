@@ -51,7 +51,7 @@
   }
   button.action-btn { border: 0; cursor: pointer; }
   button.action-btn:disabled { cursor: not-allowed; opacity: .55; }
-  :root[data-theme="light"] .action-btn { color: #fff; }
+  :root[data-theme="light"] .action-btn:not(.secondary) { color: #fff; }
   .action-btn.secondary {
     background: var(--e2); color: var(--td);
     border: 1px solid var(--bd); margin-left: 8px;
@@ -502,6 +502,18 @@
     <button type="button" class="action-btn" id="finish-course" disabled>Finish Course</button>
   </div>
 
+  <div class="section" id="course-badge">
+    <div class="section-eyebrow">Completion record</div>
+    <h2>Your course badge</h2>
+    <p>The badge shows your name and the date you completed the course's hands-on exercises. You can complete them in any order.</p>
+    <div id="course-badge-panel"></div>
+    <details class="course-disclosure">
+      <summary>About the badge</summary>
+      <p>The badge is your own record of the exercises you completed. NVIDIA does not verify it, and it does not appear in your DLI account or transcript. This course does not offer a DLI certificate, and the badge does not change your DLI course grade.</p>
+      <p>Your exercise record, name, and badge stay in this browser. <strong>Remove Badge</strong> deletes the badge and your name. Clearing this site's data deletes everything. In a DLI lab, save the badge as a PDF before the lab ends.</p>
+    </details>
+  </div>
+
   <div class="foot-nav">
     <a href="04b-modern-clis.html">← Module 4b: Modern CLIs</a>
     <a class="next" href="index.html">↩ Back to course home</a>
@@ -578,6 +590,15 @@ courseActivity?.subscribe(state => {
     finishStatus.textContent = text("Remote progress is off. Open Progress in the toolbar to enable it.");
   }
 });
+</script>
+
+<!-- The badge has its own script, so a badge that fails to load never stops the script above. -->
+<script type="module">
+import { getInstalledNemoClawActivity, installNemoClawActivityTracking } from "../activity/_activity_runtime.js";
+import { ACTIVITY_MILESTONES } from "../activity/_activity.js";
+import { mountCourseBadge } from "./scripts/_course_badge.js";
+if (!getInstalledNemoClawActivity()) installNemoClawActivityTracking();
+mountCourseBadge(document.getElementById("course-badge-panel"), { milestones: ACTIVITY_MILESTONES });
 </script>
 </body>
 </html>

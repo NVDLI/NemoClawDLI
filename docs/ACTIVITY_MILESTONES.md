@@ -270,6 +270,16 @@ Referral tracking stays off until the learner has valid saved Performance Cookie
 
 The learner selects **Finish Course** on the Going Further page after all 11 configured milestones have server-confirmed timestamps. The course reads the authorized session state and checks every configured ID before asking the SDK to record completion. A final activity alone cannot complete the course. The API enforces the session snapshot's required IDs independently.
 
+## Course badge
+
+A learner who completes every configured milestone earns a course badge on the Going Further page. The badge shows the name the learner enters, the course title and the date of the last completed exercise, and it states that it is a course badge and not a DLI certificate. The learner can print it or save it as a PDF.
+
+`_badge_record.js` keeps the completed milestone IDs with their dates, and the badge name, in this browser's local storage. A milestone enters the record when its exercise succeeds in the browser or when the service has confirmed it. The record works without Performance Cookie consent because the course never sends it. An earned badge stays earned when a later course version adds a milestone. **Remove Badge** deletes the name and the badge and keeps the exercise record.
+
+Course versions before the badge kept exercise successes only until the tab closed. A tab that is still open keeps its successes and they count. Learners who finished earlier and closed the tab can create a badge with their name. The badge takes the day it is created, says that the learner reported the finish, and leaves its exercise ring unlit. No learner sets a date. `EARLIER_COMPLETION_UNTIL` in `_badge_record.js` is the last day the page offers this option.
+
+A DLI lab opens on its own address, so its record lasts as long as the lab. The page tells the learner to save the badge as a PDF before the lab ends.
+
 ## Data boundaries
 
 Session initialization sends only artifact ID, version and digest. Milestone updates send only their fixed milestone ID. Labels, descriptions, page targets and producer rules stay in the course. They do not include API keys, learner prompts, model responses, terminal output, or other learner-generated content.
