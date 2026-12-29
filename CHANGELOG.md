@@ -60,7 +60,8 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 - Move Playwright to 1.66.1 in the same places, now on Chromium build 1260; the scanner tools to pip
   26.3.1; the material tools to soupsieve 4.1.6; and the CodeQL Action to 4.39.7. Thanks to Dependabot
-  for the proposals in #249, #250, #251, and #252.
+  for the proposals in #249, #250, #251, and #252. Two browser audits now read final colors and
+  alignment the way current Chromium reports them.
 
 - Keep lab progress syncing after a second sign-in. Opening the lab again in another tab resets
   its XSRF cookie, so a course tab's Activity writes failed until it reloaded, and the milestones

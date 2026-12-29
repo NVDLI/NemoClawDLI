@@ -715,18 +715,25 @@ async function waitText(locator, pattern) {
     const stream = card.querySelector('.research-thread-stream');
     card.focus();
     const railStyle = getComputedStyle(rail), streamStyle = getComputedStyle(stream);
+    // Chromium renamed the computed form of flex-start, so read the browser's own name for it.
+    const start = document.createElement('div');
+    start.style.cssText = 'display:flex;justify-content:flex-start';
+    host.appendChild(start);
+    const leftAligned = railStyle.justifyContent === getComputedStyle(start).justifyContent;
+    start.remove();
     return {
       active: document.activeElement === card,
       railOverflow: rail.scrollWidth > rail.clientWidth,
       railOverflowX: railStyle.overflowX,
       justify: railStyle.justifyContent,
+      leftAligned,
       streamOverflow: stream.scrollHeight > stream.clientHeight,
       streamOverflowY: streamStyle.overflowY,
       cardHeight: card.getBoundingClientRect().height,
     };
   });
   if (!deepBoard.active) throw new Error('02c worker panel cannot receive focus');
-  if (!deepBoard.railOverflow || deepBoard.railOverflowX !== 'auto' || deepBoard.justify !== 'flex-start') throw new Error(`02c worker rail is not left-aligned and scrollable: ${JSON.stringify(deepBoard)}`);
+  if (!deepBoard.railOverflow || deepBoard.railOverflowX !== 'auto' || !deepBoard.leftAligned) throw new Error(`02c worker rail is not left-aligned and scrollable: ${JSON.stringify(deepBoard)}`);
   if (!deepBoard.streamOverflow || deepBoard.streamOverflowY !== 'auto' || deepBoard.cardHeight > 300) throw new Error(`02c worker stream is not height-bounded: ${JSON.stringify(deepBoard)}`);
 
   const furtherPage = await courseContext.newPage();
