@@ -78,12 +78,13 @@ async function inspectPage(page, pagePath, vp, theme) {
     try { document.documentElement.setAttribute('data-theme', themeName); } catch (_) {}
   }, theme);
   await page.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
+  // Disable visual transitions before the theme changes, so the matrix checks final colors.
+  // A transition that ends inside a closed section keeps its old color until the section opens.
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
   await page.evaluate((themeName) => document.documentElement.setAttribute('data-theme', themeName), theme);
   await wait(600);
-  // Shared chrome may restore its saved theme after page scripts finish mounting.
-  // Disable visual transitions during measurement, then re-assert the requested state so
-  // the matrix checks final colors instead of sampling a reset button mid-fade.
-  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+  // Shared chrome may restore its saved theme after page scripts finish mounting, so
+  // re-assert the requested state.
   await page.evaluate((themeName) => document.documentElement.setAttribute('data-theme', themeName), theme);
   await wait(50);
 
