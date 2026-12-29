@@ -1399,7 +1399,14 @@ export function bindRunSignal(helpers, signal) {
     const call = helpers[name];
     if (call) helpers[name] = (opts, ...rest) => call(options(opts), ...rest);
   }
-  for (const name of ["embed", "terminal", "sandboxExec", "fetch", "fetchRetry"]) {
+  const { embed } = helpers;
+  const noticed = new Set();
+  const notice = message => {
+    if (!noticed.has(message)) helpers.log?.(message);
+    noticed.add(message);
+  };
+  if (embed) helpers.embed = (input, opts) => embed(input, { notice, ...options(opts) });
+  for (const name of ["terminal", "sandboxExec", "fetch", "fetchRetry"]) {
     const call = helpers[name];
     if (call) helpers[name] = (input, opts, ...rest) => call(input, options(opts), ...rest);
   }

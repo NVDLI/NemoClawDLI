@@ -12,6 +12,7 @@ import './test_helper_registry.mjs';
 import './test_model_routing.mjs';
 import './test_course_exercises.mjs';
 import './test_course_gateway.mjs';
+import './test_example_vectors.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // Start independent runners even when this aggregate is itself run with --test.

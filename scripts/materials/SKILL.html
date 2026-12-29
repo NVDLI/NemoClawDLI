@@ -17,6 +17,7 @@
     "scripts/materials/vendor_glossary.py",
     "scripts/materials/vendor_navigator.py",
     "scripts/materials/build_rag_index.py",
+    "scripts/materials/build_example_vectors.mjs",
     "scripts/materials/build_cli_readmes.py",
     "scripts/materials/requirements.lock"
   ],
@@ -60,6 +61,11 @@
       "desc": "Builds the local reference index for retrieval examples."
     },
     {
+      "path": "build_example_vectors.mjs",
+      "role": "example vector builder",
+      "desc": "Embeds the texts the lesson exercises use, for when the embedding service is down."
+    },
+    {
       "path": "build_cli_readmes.py",
       "role": "CLI readme builder",
       "desc": "Generates readable CLI reference material from source artifacts."
@@ -93,6 +99,7 @@
     <div class="skill-cmd"><b>Retry and tamper fixtures</b><code>python3 scripts/materials/pull_materials.py --self-test</code></div>
     <div class="skill-cmd"><b>Dependency lock</b><code>python3 scripts/security/audit_dependency_locks.py</code></div>
     <div class="skill-cmd"><b>RAG index</b><code>python3 scripts/materials/build_rag_index.py --help</code></div>
+    <div class="skill-cmd"><b>Example vectors</b><code>python3 scripts/validation/with_locale_pages.py -- node scripts/materials/build_example_vectors.mjs --check</code></div>
     <div class="skill-cmd"><b>CLI readmes</b><code>python3 scripts/materials/build_cli_readmes.py --help</code></div>
   </div>
   <h2>Linkage map</h2>
@@ -101,6 +108,7 @@
     <a class="skill-link" href="vendor_glossary.py"><b>vendor_glossary.py</b><span>glossary vendor. Vendors glossary source material into the course reference layer.</span></a>
     <a class="skill-link" href="vendor_navigator.py"><b>vendor_navigator.py</b><span>navigator vendor. Vendors navigator material used by course pages.</span></a>
     <a class="skill-link" href="build_rag_index.py"><b>build_rag_index.py</b><span>RAG index builder. Builds the local reference index for retrieval examples.</span></a>
+    <a class="skill-link" href="build_example_vectors.mjs"><b>build_example_vectors.mjs</b><span>example vector builder. Embeds the texts the lesson exercises use, for when the embedding service is down.</span></a>
     <a class="skill-link" href="build_cli_readmes.py"><b>build_cli_readmes.py</b><span>CLI readme builder. Generates readable CLI reference material from source artifacts.</span></a>
   </div>
   <h2>Interactive explorer</h2>

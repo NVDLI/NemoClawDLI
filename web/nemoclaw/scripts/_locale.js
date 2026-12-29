@@ -5,6 +5,7 @@
 // The manifest lists only built locales; each locale lists pages that passed localization review.
 
 const PT_TEXT = new Map(Object.entries({
+  "The embedding service is not answering, so this step uses vectors the course computed ahead with the same model. Text you change needs the live service.": "O serviço de embeddings não está respondendo, então esta etapa usa vetores que o curso calculou com antecedência com o mesmo modelo. O texto que você alterar precisa do serviço ativo.",
   "Make your first model call": "Faça sua primeira chamada ao modelo",
   "Run the one-call or wire-format exercise and receive a response from the model.": "Execute o exercício de chamada única ou o de formato de transmissão e receba uma resposta do modelo.",
   "Complete a ReAct loop": "Conclua um loop ReAct",
@@ -397,6 +398,7 @@ const PT_ATTRS = new Map(Object.entries({
 }));
 
 const ES_TEXT = new Map(Object.entries({
+  "The embedding service is not answering, so this step uses vectors the course computed ahead with the same model. Text you change needs the live service.": "El servicio de embeddings no responde, así que este paso usa vectores que el curso calculó con antelación con el mismo modelo. El texto que cambies necesita el servicio en vivo.",
   "Make your first model call": "Haz tu primera llamada al modelo",
   "Run the one-call or wire-format exercise and receive a response from the model.": "Ejecuta el ejercicio de una sola llamada o el del formato de transmisión y recibe una respuesta del modelo.",
   "Complete a ReAct loop": "Completa un bucle ReAct",
@@ -713,6 +715,7 @@ const ES_ATTRS = new Map(Object.entries({
 }));
 
 const ZH_TEXT = new Map(Object.entries({
+  "The embedding service is not answering, so this step uses vectors the course computed ahead with the same model. Text you change needs the live service.": "嵌入服务没有响应，因此此步骤使用课程预先用同一模型计算的向量。您修改的文本需要实时服务。",
   "Make your first model call": "完成首次模型调用",
   "Run the one-call or wire-format exercise and receive a response from the model.": "运行单次调用练习或传输格式练习，并收到模型的响应。",
   "Complete a ReAct loop": "完成 ReAct 循环",
@@ -1133,6 +1136,7 @@ const ZH_ATTRS = new Map(Object.entries({
 // Helper signatures stay in English because learners call them from code. Descriptions
 // are keyed by the discovered helper name, so code spans never enter text replacement.
 const TW_TEXT = new Map(Object.entries({
+  "The embedding service is not answering, so this step uses vectors the course computed ahead with the same model. Text you change needs the live service.": "嵌入服務沒有回應，因此此步驟使用課程預先以同一模型計算的向量。您修改的文字需要即時服務。",
   "Make your first model call": "完成首次模型呼叫",
   "Run the one-call or wire-format exercise and receive a response from the model.": "執行單次呼叫練習或傳輸格式練習，並收到模型的回應。",
   "Complete a ReAct loop": "完成 ReAct 迴圈",
@@ -1604,7 +1608,7 @@ const ZH_HELPER_DESCRIPTIONS = new Map(Object.entries({
   webSearch: "无需密钥即可对课程资料目录（<code>assets/materials_index.json</code>）进行排序搜索。目录包含已缓存的 NVIDIA 术语表条目，以及从 Web 收录、按需访问的论文和博客。查询会与各条目的名称、标签和摘要进行匹配；任何页面都能运行，无需密钥或实验环境。每项结果都包含 <code>tier</code>：<code>cached</code> 表示课程附带全文，<code>on_demand</code> 表示通过 <code>href</code> 访问来源。返回 <code>{ results: [{title, body, href, tier, kind}], count, unreachable }</code>。",
   instantAnswer: "当查询中明确包含某个术语时，返回一条 NVIDIA 术语表定义，例如 <code>retrieval-augmented generation</code> 或 <code>deep agents</code>。返回结构与 <code>webSearch</code> 相同，但只有查询与术语高度匹配时才返回一张精选卡片；自由问句不会返回结果。它是 <code>webSearch</code> 面向具体实体的精确查询版本。",
   formatSearchResults: "将 <code>webSearch</code> 或 <code>instantAnswer</code> 的结果转换为带编号的文本块，供 LLM 作为工具消息读取。",
-  embed: "向持久化嵌入路由 <code>{cfg.url}/embeddings</code> 发送 POST 请求。返回向量数组（<code>numbers[]</code>）。NVIDIA 嵌入模型要求将 <code>inputType</code> 设为 <code>\"query\"</code> 或 <code>\"passage\"</code>。",
+  embed: "向持久化嵌入路由 <code>{cfg.url}/embeddings</code> 发送 POST 请求。返回向量数组（<code>numbers[]</code>）。NVIDIA 嵌入模型要求将 <code>inputType</code> 设为 <code>\"query\"</code> 或 <code>\"passage\"</code>。默认路由失败时，课程自带的示例文本会使用预先用同一模型计算的向量，并在单元格输出中说明。",
   cosineSim: "计算两个向量的余弦相似度。越接近 1，匹配度越高。这是标准的检索基本操作。",
   fetchRetry: "与 <code>helpers.fetch</code> 类似，并可接受一个有界的可选第三参数，例如 <code>{ retries: 2, timeoutMs: 120000 }</code>。遇到 HTTP 429 时会遵循 <code>Retry-After</code>，其它情况下则报告最终的网络或 HTTP 结果。",
   delay: "等待指定时间，同时允许学习者停止正在运行的单元格。CanvasFlow 和 RunCell 会自动将此辅助函数连接到停止按钮；只有等待过程属于其它生命周期时，才需要传入另一个 <code>AbortSignal</code>。",
@@ -1675,7 +1679,7 @@ const TW_HELPER_DESCRIPTIONS = new Map(Object.entries({
   webSearch: "無需金鑰即可對課程資料目錄（<code>assets/materials_index.json</code>）進行排序搜尋。目錄包含已快取的 NVIDIA 術語表條目，以及從 Web 收錄、按需存取的論文和部落格。查詢會與各條目的名稱、標籤和摘要進行匹配；任何頁面都能執行，無需金鑰或實驗環境。每項結果都包含 <code>tier</code>：<code>cached</code> 表示課程附帶全文，<code>on_demand</code> 表示透過 <code>href</code> 存取來源。傳回 <code>{ results: [{title, body, href, tier, kind}], count, unreachable }</code>。",
   instantAnswer: "當查詢中明確包含某個術語時，傳回一條 NVIDIA 術語表定義，例如 <code>retrieval-augmented generation</code> 或 <code>deep agents</code>。傳回結構與 <code>webSearch</code> 相同，但只有查詢與術語高度匹配時才傳回一張精選卡片；自由問句不會傳回結果。它是 <code>webSearch</code> 面向具體實體的精確查詢版本。",
   formatSearchResults: "將 <code>webSearch</code> 或 <code>instantAnswer</code> 的結果轉換為帶編號的文字塊，供 LLM 作為工具訊息讀取。",
-  embed: "向持久化嵌入路由 <code>{cfg.url}/embeddings</code> 傳送 POST 請求。傳回向量陣列（<code>numbers[]</code>）。NVIDIA 嵌入模型要求將 <code>inputType</code> 設為 <code>\"query\"</code> 或 <code>\"passage\"</code>。",
+  embed: "向持久化嵌入路由 <code>{cfg.url}/embeddings</code> 傳送 POST 請求。傳回向量陣列（<code>numbers[]</code>）。NVIDIA 嵌入模型要求將 <code>inputType</code> 設為 <code>\"query\"</code> 或 <code>\"passage\"</code>。預設路由失敗時，課程內建的範例文字會使用預先以同一模型計算的向量，並在儲存格輸出中說明。",
   cosineSim: "計算兩個向量的餘弦相似度。越接近 1，匹配度越高。這是標準的檢索基本操作。",
   fetchRetry: "與 <code>helpers.fetch</code> 類似，並可接受一個有界的可選第三引數，例如 <code>{ retries: 2, timeoutMs: 120000 }</code>。遇到 HTTP 429 時會遵循 <code>Retry-After</code>，其他情況下則報告最終的網路或 HTTP 結果。",
   delay: "等待指定時間，同時允許學習者停止正在執行的單元格。CanvasFlow 和 RunCell 會自動將此輔助函式連線到停止按鈕；只有等待過程屬於其他生命週期時，才需要傳入另一個 <code>AbortSignal</code>。",

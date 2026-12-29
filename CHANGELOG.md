@@ -21,6 +21,13 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
   panel. Before, it went out as `Bearer null`, and the 401 that came back read as a rejected key. A
   learner-selected endpoint still runs without a key and no longer receives an empty bearer.
 
+- Keep Module 2b's exercises working while the hosted embedding model is down. The course now ships
+  vectors for the texts its exercises embed in each of the five languages, computed ahead with the
+  same model, and uses them only when the default embedding route fails. The output then says so.
+  Changed text, a rejected key, and a learner's own embedding service still report their own errors.
+  NVIDIA answers HTTP 400 when a hosted model is down; the error now calls that an outage instead of
+  a rejected request. A check fails when an exercise text changes without a matching vector.
+
 - Read every `tools.toolSearch` shape in Module 3's Health and Recover cells. Current NemoClaw
   launchables set it to `{"mode":"tools"}`, OpenClaw's structured Tool Search, so Health reported a
   healthy launchable as "likely the cause" and Recover would have turned NemoClaw's default off.
