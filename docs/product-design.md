@@ -100,7 +100,7 @@ a credential broker.
 | NemoClaw URL and gateway credential | URL and routing preferences in `localStorage`; gateway and access credentials in tab-scoped `sessionStorage`; HTTPS/WebSocket to the selected runtime route | Learner browser and runtime operator | Host validation, password input, route-specific authentication, replacement in the probe, tab close or explicit clearing |
 | Prompt and model response | Transmitted to the selected model service; displayed in the current page | Model-service operator and learner browser | Visible action, declared endpoint, no repository-operated copy |
 | Agent command, event, and workspace result | Transmitted to the selected NemoClaw runtime | Runtime operator | Authenticated gateway, runtime policy, learner-visible result |
-| Course preferences and local progress | Browser storage | Learner browser | Local-only state; learner can clear site data |
+| Course preferences, local progress, and the course badge with the name the learner enters | Browser storage | Learner browser | Local-only state; learner can remove the badge or clear site data |
 | Static access logs | Host-dependent request metadata | Static-host operator | Outside course code; governed by the selected host |
 | Vendored browser dependencies | Loaded from the same static course origin | Static-host operator | Exact lock, package/license inventory, committed artifact SHA-256, source-reference validation |
 | Embedded media | HTTPS request metadata to privacy-enhanced video hosts | External content provider | No-cookie embeds and source validation |

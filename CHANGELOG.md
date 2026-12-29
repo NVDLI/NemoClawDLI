@@ -5,6 +5,14 @@ are defined in [`docs/release_artifacts.md`](docs/release_artifacts.md).
 
 ## Unreleased
 
+- Add a course badge to the Going Further page. A learner who completes all 11 hands-on exercises
+  can put a name on the badge and print it or save it as a PDF. The exercise record and the name
+  stay in the browser, so the badge needs no cookie consent and the course never sends them. It
+  also keeps completions after the tab closes, which earlier versions did not. Through
+  January 31, 2027, learners who finished an earlier version can create a badge that shows the day it
+  was created and says that they reported the finish. The start page explains the badge and says that
+  this course does not offer a DLI certificate. All five languages are included.
+
 - Say what a missing API key stops (#247). Module 2b said its example questions "work before you
   add a key", but only their ranking does: the answer calls the chat model, which on a public page
   needs the learner's key. The paragraph now says that ranking the examples makes no embedding call
