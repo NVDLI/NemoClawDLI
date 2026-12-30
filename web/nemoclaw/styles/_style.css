@@ -2420,14 +2420,15 @@ main code { overflow-wrap: anywhere; word-break: break-word; }
   .course-badge-emblem { justify-self: center; }
   .course-badge-card { text-align: center; }
 }
+/* The copy that is printed or saved as an image uses the light palette and the wide layout in either theme. */
+.course-badge-sheet {
+  --g: #3f6900; --gs: #3f6900; --bg: #ffffff; --e1: #ffffff; --e2: #f6f8fa; --bd: #d0d7de;
+  --tx: #1a1a1a; --td: #3b3b3b; --tf: #4b5563;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.course-badge-sheet .course-badge-card { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 28px 32px; text-align: start; }
+.course-badge-sheet[data-image] { position: fixed; top: 0; left: -2000px; width: max-content; max-width: 760px; }
 @media print {
   :root[data-print="course-badge"] body > :not(.course-badge-sheet) { display: none !important; }
-  /* Paper is white in either theme, so the printed copy always uses the light palette. */
-  .course-badge-sheet {
-    --g: #3f6900; --gs: #3f6900; --bg: #ffffff; --e1: #ffffff; --e2: #f6f8fa; --bd: #d0d7de;
-    --tx: #1a1a1a; --td: #3b3b3b; --tf: #4b5563;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-  }
   :root[data-print="course-badge"], :root[data-print="course-badge"] body { background: #fff; }
-  .course-badge-sheet .course-badge-card { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 28px 32px; text-align: start; }
 }

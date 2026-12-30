@@ -240,6 +240,48 @@ test('the finish page issues, keeps, prints, and removes a badge in a browser', 
       assert.equal(await page.locator('.course-badge-sheet').count(), 0);
       assert.equal(await page.locator('main').isVisible(), true);
 
+      // The saved image is the card itself: its border is the edge of the file, and nothing surrounds it.
+      const savePng = async () => {
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PNG' }).click()]);
+        assert.equal(download.suggestedFilename(), 'nemoclaw-course-badge.png');
+        assert.equal(await page.locator('.course-badge-status').textContent(), 'The badge image was downloaded.');
+        assert.equal(await page.locator('.course-badge-sheet').count(), 0);
+        return fs.readFileSync(await download.path());
+      };
+      const readPng = png => page.evaluate(async base64 => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${base64}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        const { width, height } = canvas;
+        const pixel = (x, y) => [...context.getImageData(x, y, 1, 1).data];
+        // Dark pixels where the name stands, to the right of the emblem.
+        const body = context.getImageData(width * .4, 0, width * .5, height / 2).data;
+        let ink = 0;
+        for (let i = 0; i < body.length; i += 4) if (body[i + 3] === 255 && body[i] < 60 && body[i + 1] < 60 && body[i + 2] < 60) ink++;
+        return {
+          width, height, ink, corners: [pixel(0, 0), pixel(width - 1, 0), pixel(0, height - 1), pixel(width - 1, height - 1)].map(value => value[3]),
+          edges: [pixel(width / 2, 0), pixel(0, height / 2), pixel(width - 1, height / 2)], inside: pixel(12, height / 2),
+        };
+      }, png.toString('base64'));
+      const png = await savePng();
+      const image = await readPng(png);
+      assert.ok(image.width > 1000 && image.width <= 1520 && image.height > 500 && image.height < 900, `${image.width} x ${image.height}`);
+      assert.deepEqual(image.edges, Array(3).fill([63, 105, 0, 255]), 'the border touches the edges of the image');
+      assert.deepEqual(image.corners, [0, 0, 0, 0], 'the area outside the rounded corners is transparent');
+      assert.deepEqual(image.inside, [255, 255, 255, 255]);
+      assert.ok(image.ink > 1000, 'the name is drawn');
+      await page.evaluate(() => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; });
+      await page.setViewportSize({ width: 390, height: 800 });
+      assert.ok(png.equals(await savePng()), 'the image is the same in either theme and on a narrow screen');
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = done => done(null); });
+      await page.getByRole('button', { name: 'Save as PNG' }).click();
+      await page.getByText('The image could not be created. Use Print or Save as PDF.').waitFor();
+      assert.equal(await page.locator('.course-badge-kicker').textContent(), 'Course Badge');
+      assert.equal(context.sent.some(entry => /onerror|Ada/.test(decodeURIComponent(entry))), false, 'saving an image sends nothing');
       await page.getByRole('button', { name: 'Edit Badge' }).click();
       await page.locator('.course-badge-form input').fill('Grace');
       await page.getByRole('button', { name: 'Cancel' }).click();
